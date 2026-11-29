@@ -146,13 +146,13 @@ Web-JSON wird mit Validierung geladen. Der Signal-Cache gilt 60 Sekunden; fehlge
 | `openinsider.ts` | Öffentliche Insider-Kauftabellen; Quellgrenzen und leere Antworten sind relevant |
 | `finviz.ts` | Insider-Zeilen und Earnings-Kontext; Ticker aus verifizierten Links lesen |
 | `marketbeat.ts` | Ergänzende Insider-Transaktionen |
-| `quiverquant.ts`, `quiverData.ts` | Quiver-Insider-Daten und deren Extraktion |
+| `quiverquant.ts` | Quiver-Insider-Daten |
 | `ceowatcher.ts` | Instagram-Captions; ungenaue Beträge und fehlende Transaktionsdaten nicht als präzise Originalmeldung behandeln |
 | `barchart.ts` | Auffällige Optionsaktivität |
 | `optionstrat.ts` | Optionsflow; verfügbare Daten hängen unter anderem von Anmeldung ab |
 | `insiderfinance.ts` | Ergänzender Optionsflow; Anmeldung kann erforderlich sein |
 | `marketbeatoptions.ts` | Auffälliges Optionsvolumen; keine Garantie für detaillierte einzelne Prints |
-| `capitoltrades.ts`, `senatewatcher.ts` | Politische Transaktionen und ergänzende parlamentarische Quellen |
+| `house.ts`, `senate.ts`, `congress.ts` | Kongress-Transaktionen aus den Primärquellen: PTR-PDFs des House Clerk (Jahresindex-ZIP, Textebene über PDF.js) und elektronische PTRs der Senate eFD (Nutzungsbedingungen nach 5 U.S.C. app. § 105(c) werden je Sitzung bestätigt). Jeder Bericht wird einmal gelesen (`congress_reports_read`); gescannte Papierberichte liefern keine Zeilen und werden gemeldet |
 | `sellside.ts` | Verkäufe, Sell-side-Kontext und Form-144-Daten |
 | `activist.ts` | Beteiligungsmeldungen nach SCHEDULE 13D/13G (EDGAR-Formularnamen seit der Umstellung; `SC 13D` liefert keine Einträge mehr) |
 | `insiderHistory.ts` | Historische Insider-Transaktionen und Track Record |
@@ -472,39 +472,39 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 
 #### [electron/database.ts](electron/database.ts)
 
-- [L53](electron/database.ts#L53) · intern · `db`
-- [L56](electron/database.ts#L56) · intern · `MAX_DB_BACKUPS`
-- [L63](electron/database.ts#L63) · intern · `backupDatabaseBeforeMigration(dbPath: string): void`
-- [L107](electron/database.ts#L107) · export · `PORTFOLIO_SCHEMA`
-- [L173](electron/database.ts#L173) · export · `SCHEMA`
-- [L420](electron/database.ts#L420) · intern · `columnExists(database: Database.Database, table: string, column: string): boolean`
-- [L425](electron/database.ts#L425) · intern · `addColumn(database: Database.Database, table: string, column: string, def: string): void`
-- [L431](electron/database.ts#L431) · export · `runMigrations(database: Database.Database): void`
-- [L543](electron/database.ts#L543) · intern · `CORRUPT_OUTCOME_LABELS`
-- [L547](electron/database.ts#L547) · intern · `removeCorruptOutcomeLabels(database: Database.Database): void`
-- [L576](electron/database.ts#L576) · export · `initDatabase(dbPath: string, opts?: { readonly?: boolean }): Database.Database`
-- [L628](electron/database.ts#L628) · export · `getDb(): Database.Database`
-- [L640](electron/database.ts#L640) · export · `snapshotDatabase(destPath: string): Promise<void>`
-- [L644](electron/database.ts#L644) · export · `closeDatabase(): void`
-- [L654](electron/database.ts#L654) · intern · `SignalRow`
-- [L686](electron/database.ts#L686) · intern · `safeParse(json: string | null, fallback: T): T`
-- [L695](electron/database.ts#L695) · intern · `EMPTY_BREAKDOWN`
-- [L716](electron/database.ts#L716) · intern · `rowToSignal(row: SignalRow): Signal`
-- [L757](electron/database.ts#L757) · intern · `insertSignalStmt`
-- [L759](electron/database.ts#L759) · export · `insertSignal(signal: Signal, context: DecisionContext | null = null): number`
-- [L767](electron/database.ts#L767) · intern · `insertSignalRow(signal: Signal): number`
-- [L820](electron/database.ts#L820) · export · `insertSignals(signals: Signal[], contexts: Record<string, DecisionContext> = {}): void`
-- [L829](electron/database.ts#L829) · intern · `ACTIVE_SIGNAL_WINDOW_MS`
-- [L836](electron/database.ts#L836) · export · `getLatestSignals(): Signal[]`
-- [L865](electron/database.ts#L865) · export · `getFilteredSignals(filter: SignalFilter): Signal[]`
-- [L870](electron/database.ts#L870) · export · `getSignalByTicker(ticker: string): Signal | null`
-- [L878](electron/database.ts#L878) · export · `getSignalHistory(ticker: string): Signal[]`
-- [L886](electron/database.ts#L886) · export · `getMostRecentSessionSignals(): Signal[]`
-- [L901](electron/database.ts#L901) · export · `getWatchlist(): WatchlistItem[]`
-- [L914](electron/database.ts#L914) · export · `addToWatchlist(ticker: string, notes?: string): WatchlistItem[]`
-- [L925](electron/database.ts#L925) · export · `removeFromWatchlist(ticker: string): WatchlistItem[]`
-- [L934](electron/database.ts#L934) · export · `startScrapeLog(sources: string[]): number`
-- [L944](electron/database.ts#L944) · export · `finishScrapeLog(id: number, data: {
+- [L54](electron/database.ts#L54) · intern · `db`
+- [L57](electron/database.ts#L57) · intern · `MAX_DB_BACKUPS`
+- [L64](electron/database.ts#L64) · intern · `backupDatabaseBeforeMigration(dbPath: string): void`
+- [L108](electron/database.ts#L108) · export · `PORTFOLIO_SCHEMA`
+- [L174](electron/database.ts#L174) · export · `SCHEMA`
+- [L432](electron/database.ts#L432) · intern · `columnExists(database: Database.Database, table: string, column: string): boolean`
+- [L437](electron/database.ts#L437) · intern · `addColumn(database: Database.Database, table: string, column: string, def: string): void`
+- [L443](electron/database.ts#L443) · export · `runMigrations(database: Database.Database): void`
+- [L561](electron/database.ts#L561) · intern · `CORRUPT_OUTCOME_LABELS`
+- [L565](electron/database.ts#L565) · intern · `removeCorruptOutcomeLabels(database: Database.Database): void`
+- [L594](electron/database.ts#L594) · export · `initDatabase(dbPath: string, opts?: { readonly?: boolean }): Database.Database`
+- [L646](electron/database.ts#L646) · export · `getDb(): Database.Database`
+- [L658](electron/database.ts#L658) · export · `snapshotDatabase(destPath: string): Promise<void>`
+- [L662](electron/database.ts#L662) · export · `closeDatabase(): void`
+- [L672](electron/database.ts#L672) · intern · `SignalRow`
+- [L704](electron/database.ts#L704) · intern · `safeParse(json: string | null, fallback: T): T`
+- [L713](electron/database.ts#L713) · intern · `EMPTY_BREAKDOWN`
+- [L734](electron/database.ts#L734) · intern · `rowToSignal(row: SignalRow): Signal`
+- [L775](electron/database.ts#L775) · intern · `insertSignalStmt`
+- [L777](electron/database.ts#L777) · export · `insertSignal(signal: Signal, context: DecisionContext | null = null): number`
+- [L785](electron/database.ts#L785) · intern · `insertSignalRow(signal: Signal): number`
+- [L838](electron/database.ts#L838) · export · `insertSignals(signals: Signal[], contexts: Record<string, DecisionContext> = {}): void`
+- [L847](electron/database.ts#L847) · intern · `ACTIVE_SIGNAL_WINDOW_MS`
+- [L854](electron/database.ts#L854) · export · `getLatestSignals(): Signal[]`
+- [L883](electron/database.ts#L883) · export · `getFilteredSignals(filter: SignalFilter): Signal[]`
+- [L888](electron/database.ts#L888) · export · `getSignalByTicker(ticker: string): Signal | null`
+- [L896](electron/database.ts#L896) · export · `getSignalHistory(ticker: string): Signal[]`
+- [L904](electron/database.ts#L904) · export · `getMostRecentSessionSignals(): Signal[]`
+- [L919](electron/database.ts#L919) · export · `getWatchlist(): WatchlistItem[]`
+- [L932](electron/database.ts#L932) · export · `addToWatchlist(ticker: string, notes?: string): WatchlistItem[]`
+- [L943](electron/database.ts#L943) · export · `removeFromWatchlist(ticker: string): WatchlistItem[]`
+- [L952](electron/database.ts#L952) · export · `startScrapeLog(sources: string[]): number`
+- [L962](electron/database.ts#L962) · export · `finishScrapeLog(id: number, data: {
     signalsFound: number;
     status: ScrapeLogEntry['status'];
     sourcesScraped: string[];
@@ -512,73 +512,75 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
     sourceBreakdown?: Record<string, number> | null;
     dataQuality?: DataQualityReport | null;
   }): void`
-- [L974](electron/database.ts#L974) · export · `getScrapeLogs(limit = 50): ScrapeLogEntry[]`
-- [L1002](electron/database.ts#L1002) · export · `getRecentSourceBreakdowns(limit = 20): Record<string, number>[]`
-- [L1011](electron/database.ts#L1011) · export · `getLastScrapeTime(): string | null`
-- [L1022](electron/database.ts#L1022) · intern · `TrackRecordRow`
-- [L1037](electron/database.ts#L1037) · intern · `rowToTrackRecord(row: TrackRecordRow): InsiderTrackRecord`
-- [L1059](electron/database.ts#L1059) · intern · `TRACK_RECORD_METHOD_VERSION`
-- [L1061](electron/database.ts#L1061) · export · `getTrackRecord(name: string): InsiderTrackRecord | null`
-- [L1068](electron/database.ts#L1068) · export · `upsertTrackRecord(record: InsiderTrackRecord): void`
-- [L1115](electron/database.ts#L1115) · export · `getSettings(): AppSettings`
-- [L1129](electron/database.ts#L1129) · export · `setSettings(partial: Partial<AppSettings>): AppSettings`
-- [L1151](electron/database.ts#L1151) · export · `getShadowScoringConfig(): Partial<ScoringConfig> | null`
-- [L1160](electron/database.ts#L1160) · export · `setShadowScoringConfig(config: Partial<ScoringConfig> | null): Partial<ScoringConfig> | null`
-- [L1179](electron/database.ts#L1179) · export · `clearDatabase(): void`
-- [L1189](electron/database.ts#L1189) · export · `insertNewsItem(news: { tweetId: string; text: string; timestamp: string; url: string }): boolean`
-- [L1200](electron/database.ts#L1200) · export · `getNewsItems(): NewsItem[]`
-- [L1231](electron/database.ts#L1231) · export · `getNewsForTicker(ticker: string): NewsItem[]`
-- [L1265](electron/database.ts#L1265) · export · `upsertPoliticianTrades(trades: PoliticianTrade[]): number`
-- [L1315](electron/database.ts#L1315) · intern · `PoliticianTradeRow`
-- [L1330](electron/database.ts#L1330) · intern · `rowToPoliticianTrade(r: PoliticianTradeRow): PoliticianTrade`
-- [L1348](electron/database.ts#L1348) · export · `getPoliticianTradesForTicker(ticker: string, days = 90): PoliticianTrade[]`
-- [L1359](electron/database.ts#L1359) · export · `getPoliticianTradeTickers(days = 90): string[]`
-- [L1372](electron/database.ts#L1372) · export · `upsertFilingEvents(events: FilingEvent[]): FilingEvent[]`
-- [L1392](electron/database.ts#L1392) · export · `getReadEdgarAccessions(accessions: string[]): Set<string>`
-- [L1400](electron/database.ts#L1400) · export · `markEdgarFilingsRead(filings: EdgarFilingRead[]): void`
-- [L1411](electron/database.ts#L1411) · export · `getRecentFilingEvents(ticker: string, days = 90): FilingEvent[]`
-- [L1432](electron/database.ts#L1432) · export · `insertBacktestRun(report: PerformanceReport): void`
-- [L1438](electron/database.ts#L1438) · export · `getLatestBacktestRun(): PerformanceReport | null`
-- [L1446](electron/database.ts#L1446) · export · `BacktestSignalRow`
-- [L1459](electron/database.ts#L1459) · export · `OutcomeCandidate`
-- [L1477](electron/database.ts#L1477) · export · `getOutcomeCandidates(): OutcomeCandidate[]`
-- [L1552](electron/database.ts#L1552) · export · `getOutcomeBackfillCandidates(): OutcomeCandidate[]`
-- [L1570](electron/database.ts#L1570) · export · `getLabeledKeys(): Set<string>`
-- [L1577](electron/database.ts#L1577) · export · `SignalOutcome`
-- [L1591](electron/database.ts#L1591) · export · `upsertSignalOutcomes(rows: SignalOutcome[]): number`
-- [L1609](electron/database.ts#L1609) · export · `getOutcomeCoverage(): {
+- [L992](electron/database.ts#L992) · export · `getScrapeLogs(limit = 50): ScrapeLogEntry[]`
+- [L1020](electron/database.ts#L1020) · export · `getRecentSourceBreakdowns(limit = 20): Record<string, number>[]`
+- [L1029](electron/database.ts#L1029) · export · `getLastScrapeTime(): string | null`
+- [L1040](electron/database.ts#L1040) · intern · `TrackRecordRow`
+- [L1055](electron/database.ts#L1055) · intern · `rowToTrackRecord(row: TrackRecordRow): InsiderTrackRecord`
+- [L1077](electron/database.ts#L1077) · intern · `TRACK_RECORD_METHOD_VERSION`
+- [L1079](electron/database.ts#L1079) · export · `getTrackRecord(name: string): InsiderTrackRecord | null`
+- [L1086](electron/database.ts#L1086) · export · `upsertTrackRecord(record: InsiderTrackRecord): void`
+- [L1133](electron/database.ts#L1133) · export · `getSettings(): AppSettings`
+- [L1147](electron/database.ts#L1147) · export · `setSettings(partial: Partial<AppSettings>): AppSettings`
+- [L1169](electron/database.ts#L1169) · export · `getShadowScoringConfig(): Partial<ScoringConfig> | null`
+- [L1178](electron/database.ts#L1178) · export · `setShadowScoringConfig(config: Partial<ScoringConfig> | null): Partial<ScoringConfig> | null`
+- [L1197](electron/database.ts#L1197) · export · `clearDatabase(): void`
+- [L1207](electron/database.ts#L1207) · export · `insertNewsItem(news: { tweetId: string; text: string; timestamp: string; url: string }): boolean`
+- [L1218](electron/database.ts#L1218) · export · `getNewsItems(): NewsItem[]`
+- [L1249](electron/database.ts#L1249) · export · `getNewsForTicker(ticker: string): NewsItem[]`
+- [L1283](electron/database.ts#L1283) · export · `upsertPoliticianTrades(trades: PoliticianTrade[]): number`
+- [L1335](electron/database.ts#L1335) · intern · `PoliticianTradeRow`
+- [L1351](electron/database.ts#L1351) · intern · `rowToPoliticianTrade(r: PoliticianTradeRow): PoliticianTrade`
+- [L1370](electron/database.ts#L1370) · export · `getReadCongressReports(reportIds: string[]): Set<string>`
+- [L1378](electron/database.ts#L1378) · export · `markCongressReportsRead(reports: CongressReportRead[]): void`
+- [L1390](electron/database.ts#L1390) · export · `getPoliticianTradesForTicker(ticker: string, days = 90): PoliticianTrade[]`
+- [L1401](electron/database.ts#L1401) · export · `getPoliticianTradeTickers(days = 90): string[]`
+- [L1414](electron/database.ts#L1414) · export · `upsertFilingEvents(events: FilingEvent[]): FilingEvent[]`
+- [L1434](electron/database.ts#L1434) · export · `getReadEdgarAccessions(accessions: string[]): Set<string>`
+- [L1442](electron/database.ts#L1442) · export · `markEdgarFilingsRead(filings: EdgarFilingRead[]): void`
+- [L1453](electron/database.ts#L1453) · export · `getRecentFilingEvents(ticker: string, days = 90): FilingEvent[]`
+- [L1474](electron/database.ts#L1474) · export · `insertBacktestRun(report: PerformanceReport): void`
+- [L1480](electron/database.ts#L1480) · export · `getLatestBacktestRun(): PerformanceReport | null`
+- [L1488](electron/database.ts#L1488) · export · `BacktestSignalRow`
+- [L1501](electron/database.ts#L1501) · export · `OutcomeCandidate`
+- [L1519](electron/database.ts#L1519) · export · `getOutcomeCandidates(): OutcomeCandidate[]`
+- [L1594](electron/database.ts#L1594) · export · `getOutcomeBackfillCandidates(): OutcomeCandidate[]`
+- [L1612](electron/database.ts#L1612) · export · `getLabeledKeys(): Set<string>`
+- [L1619](electron/database.ts#L1619) · export · `SignalOutcome`
+- [L1633](electron/database.ts#L1633) · export · `upsertSignalOutcomes(rows: SignalOutcome[]): number`
+- [L1651](electron/database.ts#L1651) · export · `getOutcomeCoverage(): {
   perHorizon: { horizon: number; n: number }[];
   components: { name: string; varying: number; total: number }[];
 }`
-- [L1656](electron/database.ts#L1656) · export · `getScoreOutcomeRows(horizon: number): { score: number; alpha: number; entryDate: string; ticker: string; breakdown: string | null }[]`
-- [L1674](electron/database.ts#L1674) · export · `getFactorActivity(): { name: string; active: number; total: number }[]`
-- [L1709](electron/database.ts#L1709) · export · `getSignalRowsForBacktest(): BacktestSignalRow[]`
-- [L1721](electron/database.ts#L1721) · intern · `AlertRuleRow`
-- [L1731](electron/database.ts#L1731) · intern · `rowToAlertRule(row: AlertRuleRow): AlertRule`
-- [L1743](electron/database.ts#L1743) · export · `getAlertRules(): AlertRule[]`
-- [L1748](electron/database.ts#L1748) · export · `addAlertRule(rule: AlertRule): void`
-- [L1764](electron/database.ts#L1764) · export · `deleteAlertRule(id: number): void`
-- [L1768](electron/database.ts#L1768) · export · `setAlertRuleEnabled(id: number, enabled: boolean): void`
-- [L1773](electron/database.ts#L1773) · export · `getWatchlistTickers(): string[]`
-- [L1784](electron/database.ts#L1784) · export · `InsiderFlowInput`
-- [L1793](electron/database.ts#L1793) · export · `upsertInsiderFlow(rows: InsiderFlowInput[]): void`
-- [L1823](electron/database.ts#L1823) · export · `replaceInsiderSalesSnapshot(snapshot: {
+- [L1698](electron/database.ts#L1698) · export · `getScoreOutcomeRows(horizon: number): { score: number; alpha: number; entryDate: string; ticker: string; breakdown: string | null }[]`
+- [L1716](electron/database.ts#L1716) · export · `getFactorActivity(): { name: string; active: number; total: number }[]`
+- [L1751](electron/database.ts#L1751) · export · `getSignalRowsForBacktest(): BacktestSignalRow[]`
+- [L1763](electron/database.ts#L1763) · intern · `AlertRuleRow`
+- [L1773](electron/database.ts#L1773) · intern · `rowToAlertRule(row: AlertRuleRow): AlertRule`
+- [L1785](electron/database.ts#L1785) · export · `getAlertRules(): AlertRule[]`
+- [L1790](electron/database.ts#L1790) · export · `addAlertRule(rule: AlertRule): void`
+- [L1806](electron/database.ts#L1806) · export · `deleteAlertRule(id: number): void`
+- [L1810](electron/database.ts#L1810) · export · `setAlertRuleEnabled(id: number, enabled: boolean): void`
+- [L1815](electron/database.ts#L1815) · export · `getWatchlistTickers(): string[]`
+- [L1826](electron/database.ts#L1826) · export · `InsiderFlowInput`
+- [L1835](electron/database.ts#L1835) · export · `upsertInsiderFlow(rows: InsiderFlowInput[]): void`
+- [L1865](electron/database.ts#L1865) · export · `replaceInsiderSalesSnapshot(snapshot: {
   rows: InsiderFlowInput[]; complete: boolean; from: string; through: string; startedAt: string;
 }): boolean`
-- [L1854](electron/database.ts#L1854) · export · `InsiderFlowSummary`
-- [L1867](electron/database.ts#L1867) · export · `getNetInsiderFlow(ticker: string, days = 90): InsiderFlowSummary`
-- [L1902](electron/database.ts#L1902) · intern · `TRADE_SOURCE_RANK`
-- [L1909](electron/database.ts#L1909) · intern · `DEFAULT_TRADE_SOURCE_RANK`
-- [L1911](electron/database.ts#L1911) · intern · `tradeSourceRank(source: string): number`
-- [L1921](electron/database.ts#L1921) · export · `upsertInsiderTrades(trades: RawInsiderTrade[]): number`
-- [L1944](electron/database.ts#L1944) · intern · `isStoredTrade(value: unknown): value is RawInsiderTrade`
-- [L1954](electron/database.ts#L1954) · intern · `readCanonicalInsiderTrades(ticker?: string): RawInsiderTrade[]`
-- [L1969](electron/database.ts#L1969) · export · `getUnresolvedInsiderTrades(ticker?: string): RawInsiderTrade[]`
-- [L1973](electron/database.ts#L1973) · export · `getRecentInsiderTrades(days = 30, ticker?: string): RawInsiderTrade[]`
-- [L1984](electron/database.ts#L1984) · export · `backfillInsiderTradesFromSignals(days = 30): number`
-- [L2016](electron/database.ts#L2016) · export · `TickerMeta`
-- [L2029](electron/database.ts#L2029) · export · `getTickerMeta(ticker: string, maxAgeMs: number): TickerMeta | null`
-- [L2063](electron/database.ts#L2063) · export · `upsertTickerMeta(meta: {
+- [L1896](electron/database.ts#L1896) · export · `InsiderFlowSummary`
+- [L1909](electron/database.ts#L1909) · export · `getNetInsiderFlow(ticker: string, days = 90): InsiderFlowSummary`
+- [L1944](electron/database.ts#L1944) · intern · `TRADE_SOURCE_RANK`
+- [L1951](electron/database.ts#L1951) · intern · `DEFAULT_TRADE_SOURCE_RANK`
+- [L1953](electron/database.ts#L1953) · intern · `tradeSourceRank(source: string): number`
+- [L1963](electron/database.ts#L1963) · export · `upsertInsiderTrades(trades: RawInsiderTrade[]): number`
+- [L1986](electron/database.ts#L1986) · intern · `isStoredTrade(value: unknown): value is RawInsiderTrade`
+- [L1996](electron/database.ts#L1996) · intern · `readCanonicalInsiderTrades(ticker?: string): RawInsiderTrade[]`
+- [L2011](electron/database.ts#L2011) · export · `getUnresolvedInsiderTrades(ticker?: string): RawInsiderTrade[]`
+- [L2015](electron/database.ts#L2015) · export · `getRecentInsiderTrades(days = 30, ticker?: string): RawInsiderTrade[]`
+- [L2026](electron/database.ts#L2026) · export · `backfillInsiderTradesFromSignals(days = 30): number`
+- [L2058](electron/database.ts#L2058) · export · `TickerMeta`
+- [L2071](electron/database.ts#L2071) · export · `getTickerMeta(ticker: string, maxAgeMs: number): TickerMeta | null`
+- [L2105](electron/database.ts#L2105) · export · `upsertTickerMeta(meta: {
   ticker: string;
   marketCap?: number;
   sector?: string;
@@ -589,51 +591,51 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
   avgDollarVolume?: number;
   pctFrom52wHigh?: number;
 }): void`
-- [L2103](electron/database.ts#L2103) · export · `updateEarnings(ticker: string, earningsDate: string, earningsTiming: string | null, daysToEarnings: number | null): void`
-- [L2125](electron/database.ts#L2125) · export · `pruneOldData(retentionDays = 365): void`
-- [L2148](electron/database.ts#L2148) · export · `PriceRow`
-- [L2163](electron/database.ts#L2163) · export · `upsertPriceRows(rows: readonly PriceRow[]): number`
-- [L2181](electron/database.ts#L2181) · export · `replacePriceSeries(vintage: PriceVintage): string`
-- [L2185](electron/database.ts#L2185) · export · `getReviewedPriceVintage(ticker: string): PriceVintage | null`
-- [L2194](electron/database.ts#L2194) · export · `getPriceVintageIds(): Record<string, string>`
-- [L2202](electron/database.ts#L2202) · export · `getPriceBook(tickers: readonly string[], fromYmd: string): Record<string, Record<string, number>>`
-- [L2222](electron/database.ts#L2222) · export · `getPriceCoverage(): Record<string, { last: string; n: number; fetchedAt: string | null }>`
-- [L2235](electron/database.ts#L2235) · export · `getPriceAsOf(): string | null`
-- [L2240](electron/database.ts#L2240) · export · `PortfolioCandidateRow`
-- [L2254](electron/database.ts#L2254) · export · `getPortfolioSignalCandidates(minScore: number, strict = false): PortfolioCandidateRow[]`
-- [L2273](electron/database.ts#L2273) · export · `getPortfolioOutcomeCandidates(minScore: number, strict = false): PortfolioCandidateRow[]`
-- [L2286](electron/database.ts#L2286) · export · `getPortfolioUniverse(minScore: number): string[]`
-- [L2298](electron/database.ts#L2298) · export · `getPortfolioHistoryStart(minScore: number): string | null`
-- [L2312](electron/database.ts#L2312) · export · `getPortfolioLiveStart(): string | null`
-- [L2321](electron/database.ts#L2321) · intern · `EquityRow`
-- [L2332](electron/database.ts#L2332) · intern · `toEquityPoint`
-- [L2343](electron/database.ts#L2343) · export · `getPortfolioEquity(): PortfolioEquityPoint[]`
-- [L2353](electron/database.ts#L2353) · export · `insertPortfolioEquity(points: readonly PortfolioEquityPoint[]): number`
-- [L2379](electron/database.ts#L2379) · intern · `PositionRow`
-- [L2408](electron/database.ts#L2408) · export · `clearPortfolioEquity(): void`
-- [L2416](electron/database.ts#L2416) · export · `deletePortfolioEquityDay(date: string): void`
-- [L2420](electron/database.ts#L2420) · export · `getPortfolioPositions(): PortfolioPosition[]`
-- [L2450](electron/database.ts#L2450) · export · `replacePortfolioPositions(positions: readonly PortfolioPosition[]): void`
-- [L2483](electron/database.ts#L2483) · export · `getPortfolioEvents(limit = 500): PortfolioEvent[]`
-- [L2503](electron/database.ts#L2503) · export · `replacePortfolioEvents(events: readonly PortfolioEvent[]): void`
-- [L2516](electron/database.ts#L2516) · export · `insertPortfolioSuspectEvents(events: readonly PortfolioEvent[]): number`
-- [L2548](electron/database.ts#L2548) · export · `clearPortfolio(): void`
-- [L2560](electron/database.ts#L2560) · intern · `PORTFOLIO_CONFIG_KEY`
-- [L2561](electron/database.ts#L2561) · intern · `PORTFOLIO_META_KEY`
-- [L2563](electron/database.ts#L2563) · export · `getPortfolioConfig(): PortfolioConfig`
-- [L2570](electron/database.ts#L2570) · intern · `PORTFOLIO_CONFIG_VERSION_KEY`
-- [L2587](electron/database.ts#L2587) · export · `migratePortfolioConfig(): { migrated: string[]; kept: string[] } | null`
-- [L2634](electron/database.ts#L2634) · export · `setPortfolioConfig(partial: Partial<PortfolioConfig>): PortfolioConfig`
-- [L2652](electron/database.ts#L2652) · export · `PortfolioRunMeta`
-- [L2675](electron/database.ts#L2675) · export · `getPortfolioRunMeta(): PortfolioRunMeta | null`
-- [L2684](electron/database.ts#L2684) · export · `setPortfolioRunMeta(meta: PortfolioRunMeta): void`
-- [L2695](electron/database.ts#L2695) · export · `getPortfolioExperiment(id: string): PortfolioExperiment | null`
-- [L2700](electron/database.ts#L2700) · export · `setPortfolioExperiment(experiment: PortfolioExperiment): void`
-- [L2706](electron/database.ts#L2706) · export · `archiveExperimentCandidates(id: string, candidates: PortfolioCandidate[]): PortfolioCandidate[]`
-- [L2718](electron/database.ts#L2718) · export · `getArchivedExperimentCandidates(id: string): PortfolioCandidate[]`
-- [L2724](electron/database.ts#L2724) · export · `recordTickerQuality(ticker: string): void`
-- [L2732](electron/database.ts#L2732) · intern · `quarantineLegacyTickers(): void`
-- [L2737](electron/database.ts#L2737) · export · `archivePortfolioRevision(reason: string, state: unknown): void`
+- [L2145](electron/database.ts#L2145) · export · `updateEarnings(ticker: string, earningsDate: string, earningsTiming: string | null, daysToEarnings: number | null): void`
+- [L2167](electron/database.ts#L2167) · export · `pruneOldData(retentionDays = 365): void`
+- [L2192](electron/database.ts#L2192) · export · `PriceRow`
+- [L2207](electron/database.ts#L2207) · export · `upsertPriceRows(rows: readonly PriceRow[]): number`
+- [L2225](electron/database.ts#L2225) · export · `replacePriceSeries(vintage: PriceVintage): string`
+- [L2229](electron/database.ts#L2229) · export · `getReviewedPriceVintage(ticker: string): PriceVintage | null`
+- [L2238](electron/database.ts#L2238) · export · `getPriceVintageIds(): Record<string, string>`
+- [L2246](electron/database.ts#L2246) · export · `getPriceBook(tickers: readonly string[], fromYmd: string): Record<string, Record<string, number>>`
+- [L2266](electron/database.ts#L2266) · export · `getPriceCoverage(): Record<string, { last: string; n: number; fetchedAt: string | null }>`
+- [L2279](electron/database.ts#L2279) · export · `getPriceAsOf(): string | null`
+- [L2284](electron/database.ts#L2284) · export · `PortfolioCandidateRow`
+- [L2298](electron/database.ts#L2298) · export · `getPortfolioSignalCandidates(minScore: number, strict = false): PortfolioCandidateRow[]`
+- [L2317](electron/database.ts#L2317) · export · `getPortfolioOutcomeCandidates(minScore: number, strict = false): PortfolioCandidateRow[]`
+- [L2330](electron/database.ts#L2330) · export · `getPortfolioUniverse(minScore: number): string[]`
+- [L2342](electron/database.ts#L2342) · export · `getPortfolioHistoryStart(minScore: number): string | null`
+- [L2356](electron/database.ts#L2356) · export · `getPortfolioLiveStart(): string | null`
+- [L2365](electron/database.ts#L2365) · intern · `EquityRow`
+- [L2376](electron/database.ts#L2376) · intern · `toEquityPoint`
+- [L2387](electron/database.ts#L2387) · export · `getPortfolioEquity(): PortfolioEquityPoint[]`
+- [L2397](electron/database.ts#L2397) · export · `insertPortfolioEquity(points: readonly PortfolioEquityPoint[]): number`
+- [L2423](electron/database.ts#L2423) · intern · `PositionRow`
+- [L2452](electron/database.ts#L2452) · export · `clearPortfolioEquity(): void`
+- [L2460](electron/database.ts#L2460) · export · `deletePortfolioEquityDay(date: string): void`
+- [L2464](electron/database.ts#L2464) · export · `getPortfolioPositions(): PortfolioPosition[]`
+- [L2494](electron/database.ts#L2494) · export · `replacePortfolioPositions(positions: readonly PortfolioPosition[]): void`
+- [L2527](electron/database.ts#L2527) · export · `getPortfolioEvents(limit = 500): PortfolioEvent[]`
+- [L2547](electron/database.ts#L2547) · export · `replacePortfolioEvents(events: readonly PortfolioEvent[]): void`
+- [L2560](electron/database.ts#L2560) · export · `insertPortfolioSuspectEvents(events: readonly PortfolioEvent[]): number`
+- [L2592](electron/database.ts#L2592) · export · `clearPortfolio(): void`
+- [L2604](electron/database.ts#L2604) · intern · `PORTFOLIO_CONFIG_KEY`
+- [L2605](electron/database.ts#L2605) · intern · `PORTFOLIO_META_KEY`
+- [L2607](electron/database.ts#L2607) · export · `getPortfolioConfig(): PortfolioConfig`
+- [L2614](electron/database.ts#L2614) · intern · `PORTFOLIO_CONFIG_VERSION_KEY`
+- [L2631](electron/database.ts#L2631) · export · `migratePortfolioConfig(): { migrated: string[]; kept: string[] } | null`
+- [L2678](electron/database.ts#L2678) · export · `setPortfolioConfig(partial: Partial<PortfolioConfig>): PortfolioConfig`
+- [L2696](electron/database.ts#L2696) · export · `PortfolioRunMeta`
+- [L2719](electron/database.ts#L2719) · export · `getPortfolioRunMeta(): PortfolioRunMeta | null`
+- [L2728](electron/database.ts#L2728) · export · `setPortfolioRunMeta(meta: PortfolioRunMeta): void`
+- [L2739](electron/database.ts#L2739) · export · `getPortfolioExperiment(id: string): PortfolioExperiment | null`
+- [L2744](electron/database.ts#L2744) · export · `setPortfolioExperiment(experiment: PortfolioExperiment): void`
+- [L2750](electron/database.ts#L2750) · export · `archiveExperimentCandidates(id: string, candidates: PortfolioCandidate[]): PortfolioCandidate[]`
+- [L2762](electron/database.ts#L2762) · export · `getArchivedExperimentCandidates(id: string): PortfolioCandidate[]`
+- [L2768](electron/database.ts#L2768) · export · `recordTickerQuality(ticker: string): void`
+- [L2776](electron/database.ts#L2776) · intern · `quarantineLegacyTickers(): void`
+- [L2781](electron/database.ts#L2781) · export · `archivePortfolioRevision(reason: string, state: unknown): void`
 
 #### [electron/desktopSnapshot.ts](electron/desktopSnapshot.ts)
 
@@ -726,6 +728,10 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L218](electron/notifications.ts#L218) · intern · `healthNotified`
 - [L220](electron/notifications.ts#L220) · export · `notifySourceHealth(issues: SourceHealthIssue[] | undefined): void`
 - [L256](electron/notifications.ts#L256) · export · `notifyForSignals(signals: Signal[], threshold: number, win?: BrowserWindow | null): string[]`
+
+#### [electron/pdfjs-worker.d.ts](electron/pdfjs-worker.d.ts)
+
+- Modul-Deklaration `pdfjs-dist/legacy/build/pdf.worker.mjs` · `WorkerMessageHandler` (der Worker läuft im Prozess, siehe `house.ts`)
 
 #### [electron/performance.ts](electron/performance.ts)
 
@@ -909,36 +915,6 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L15](electron/scraper/cancellation.ts#L15) · export · `cancellableDelay(ms: number): Promise<void>`
 - [L27](electron/scraper/cancellation.ts#L27) · export · `withTimeout(run: () => Promise<T>, ms: number, fallback: T): Promise<T>`
 
-#### [electron/scraper/capitoltrades.ts](electron/scraper/capitoltrades.ts)
-
-- [L19](electron/scraper/capitoltrades.ts#L19) · intern · `BFF_URL`
-- [L20](electron/scraper/capitoltrades.ts#L20) · intern · `PAGE_URL`
-- [L21](electron/scraper/capitoltrades.ts#L21) · intern · `UA`
-- [L23](electron/scraper/capitoltrades.ts#L23) · intern · `PAGE_SIZE`
-- [L24](electron/scraper/capitoltrades.ts#L24) · intern · `MAX_PAGES`
-- [L25](electron/scraper/capitoltrades.ts#L25) · intern · `REQUEST_GAP_MS`
-- [L26](electron/scraper/capitoltrades.ts#L26) · intern · `MAX_RETRIES`
-- [L28](electron/scraper/capitoltrades.ts#L28) · intern · `sleep`
-- [L32](electron/scraper/capitoltrades.ts#L32) · intern · `RANGE_MIDPOINTS`
-- [L40](electron/scraper/capitoltrades.ts#L40) · intern · `OVER_MILLION_MID`
-- [L43](electron/scraper/capitoltrades.ts#L43) · export · `amountToMidpoint(low?: number, high?: number, label?: string): number`
-- [L64](electron/scraper/capitoltrades.ts#L64) · export · `normalizeChamber(raw: unknown): 'House' | 'Senate' | null`
-- [L71](electron/scraper/capitoltrades.ts#L71) · export · `normalizeParty(raw: unknown): string`
-- [L79](electron/scraper/capitoltrades.ts#L79) · export · `normalizeTxType(raw: unknown): 'buy' | 'sell' | null`
-- [L86](electron/scraper/capitoltrades.ts#L86) · export · `toYmd(raw: unknown): string`
-- [L103](electron/scraper/capitoltrades.ts#L103) · export · `cleanTicker(raw: unknown): string`
-- [L108](electron/scraper/capitoltrades.ts#L108) · intern · `daysBetweenYmd(from: string, to: string): number | null`
-- [L117](electron/scraper/capitoltrades.ts#L117) · intern · `BffPolitician`
-- [L125](electron/scraper/capitoltrades.ts#L125) · intern · `BffTrade`
-- [L149](electron/scraper/capitoltrades.ts#L149) · intern · `BffResponse`
-- [L154](electron/scraper/capitoltrades.ts#L154) · export · `mapBffTrade(t: BffTrade, scrapedAt: string): PoliticianTrade | null`
-- [L201](electron/scraper/capitoltrades.ts#L201) · intern · `dedupeTrades(trades: PoliticianTrade[]): PoliticianTrade[]`
-- [L213](electron/scraper/capitoltrades.ts#L213) · intern · `fetchPage(page: number, lookbackDays: number): Promise<BffResponse | null>`
-- [L242](electron/scraper/capitoltrades.ts#L242) · export · `scrapeCapitolTradesApi(lookbackDays = 90, reportIssue: (message: string) => void = console.warn): Promise<PoliticianTrade[]>`
-- [L297](electron/scraper/capitoltrades.ts#L297) · export · `scrapeCapitolTrades(lookbackDays = 90): Promise<PoliticianTrade[]>`
-- [L309](electron/scraper/capitoltrades.ts#L309) · export · `scrapeCapitolTradesPlaywright(context: BrowserContext, lookbackDays = 90): Promise<PoliticianTrade[]>`
-- [L410](electron/scraper/capitoltrades.ts#L410) · export · `scrapeQuiverCongressEmbed(lookbackDays = 90): Promise<PoliticianTrade[]>`
-
 #### [electron/scraper/ceowatcher.ts](electron/scraper/ceowatcher.ts)
 
 - [L25](electron/scraper/ceowatcher.ts#L25) · intern · `PROFILE_URL`
@@ -954,6 +930,22 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L179](electron/scraper/ceowatcher.ts#L179) · intern · `collectPostUrls(context: BrowserContext): Promise<string[]>`
 - [L208](electron/scraper/ceowatcher.ts#L208) · intern · `readPost(context: BrowserContext, url: string): Promise<{ caption: string; date: string } | null>`
 - [L241](electron/scraper/ceowatcher.ts#L241) · export · `scrapeCeoWatcher(context: BrowserContext): Promise<RawInsiderTrade[]>`
+
+#### [electron/scraper/congress.ts](electron/scraper/congress.ts)
+
+- [L14](electron/scraper/congress.ts#L14) · export · `CONGRESS_LOOKBACK_DAYS`
+- [L16](electron/scraper/congress.ts#L16) · export · `CONGRESS_USER_AGENT`
+- [L18](electron/scraper/congress.ts#L18) · export · `Chamber`
+- [L21](electron/scraper/congress.ts#L21) · export · `CongressReportRead`
+- [L28](electron/scraper/congress.ts#L28) · export · `CongressReadLookup`
+- [L30](electron/scraper/congress.ts#L30) · export · `ChamberResult`
+- [L39](electron/scraper/congress.ts#L39) · intern · `RANGE_MIDPOINTS`
+- [L48](electron/scraper/congress.ts#L48) · intern · `OVER_MILLION_MID`
+- [L54](electron/scraper/congress.ts#L54) · export · `disclosedAmount(label: string): number`
+- [L70](electron/scraper/congress.ts#L70) · export · `usDate(text: string): string`
+- [L77](electron/scraper/congress.ts#L77) · export · `FiledTransaction`
+- [L88](electron/scraper/congress.ts#L88) · export · `toPoliticianTrade(row: FiledTransaction, scrapedAt: string): PoliticianTrade | null`
+- [L111](electron/scraper/congress.ts#L111) · export · `chamberIssue(chamber: Chamber, due: number, read: number, failed: number, deferred: number, noTransactions: number, lastError: string): string | undefined`
 
 #### [electron/scraper/edgar.ts](electron/scraper/edgar.ts)
 
@@ -976,14 +968,14 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L94](electron/scraper/edgar.ts#L94) · export · `EdgarFilingRead`
 - [L100](electron/scraper/edgar.ts#L100) · export · `EdgarReadLookup`
 - [L102](electron/scraper/edgar.ts#L102) · export · `EdgarScrapeResult`
-- [L108](electron/scraper/edgar.ts#L108) · export · `EftsPage`
-- [L114](electron/scraper/edgar.ts#L114) · export · `parseEftsPage(json: unknown): EftsPage`
-- [L143](electron/scraper/edgar.ts#L143) · export · `parseSubmission(text: string): { acceptedAt: string; ownershipXml: string }`
-- [L154](electron/scraper/edgar.ts#L154) · export · `lookbackDates(now: number, days = LOOKBACK_DAYS): string[]`
-- [L161](electron/scraper/edgar.ts#L161) · intern · `discoverDay(read: ReadSec, day: string): Promise<FilingRef[]>`
-- [L173](electron/scraper/edgar.ts#L173) · export · `mapOwnershipDocument(doc: any, ref: FilingRef): RawInsiderTrade[]`
-- [L235](electron/scraper/edgar.ts#L235) · intern · `fetchFiling(ref: FilingRef, read: ReadSec): Promise<RawInsiderTrade[]>`
-- [L243](electron/scraper/edgar.ts#L243) · export · `scrapeEdgar(_context: BrowserContext, reportIssue: (message: string) => void, alreadyRead: EdgarReadLookup): Promise<EdgarScrapeResult>`
+- [L110](electron/scraper/edgar.ts#L110) · export · `EftsPage`
+- [L116](electron/scraper/edgar.ts#L116) · export · `parseEftsPage(json: unknown): EftsPage`
+- [L145](electron/scraper/edgar.ts#L145) · export · `parseSubmission(text: string): { acceptedAt: string; ownershipXml: string }`
+- [L156](electron/scraper/edgar.ts#L156) · export · `lookbackDates(now: number, days = LOOKBACK_DAYS): string[]`
+- [L163](electron/scraper/edgar.ts#L163) · intern · `discoverDay(read: ReadSec, day: string): Promise<FilingRef[]>`
+- [L175](electron/scraper/edgar.ts#L175) · export · `mapOwnershipDocument(doc: any, ref: FilingRef): RawInsiderTrade[]`
+- [L237](electron/scraper/edgar.ts#L237) · intern · `fetchFiling(ref: FilingRef, read: ReadSec): Promise<RawInsiderTrade[]>`
+- [L245](electron/scraper/edgar.ts#L245) · export · `scrapeEdgar(_context: BrowserContext, reportIssue: (message: string) => void, alreadyRead: EdgarReadLookup): Promise<EdgarScrapeResult>`
 
 #### [electron/scraper/externalFairValue.ts](electron/scraper/externalFairValue.ts)
 
@@ -1016,40 +1008,61 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L83](electron/scraper/finviz.ts#L83) · export · `parseFinvizEarnings(raw: string): Omit<EarningsInfo, 'ticker'> | null`
 - [L115](electron/scraper/finviz.ts#L115) · export · `scrapeFinvizEarnings(context: BrowserContext, tickers: string[], limit = 25, maxDurationMs = 80_000): Promise<Map<string, EarningsInfo>>`
 
+#### [electron/scraper/house.ts](electron/scraper/house.ts)
+
+- [L21](electron/scraper/house.ts#L21) · export · `HOUSE_BASE`
+- [L30](electron/scraper/house.ts#L30) · export · `readZipEntry(zip: Buffer, name: string): Buffer`
+- [L57](electron/scraper/house.ts#L57) · export · `HouseReport`
+- [L65](electron/scraper/house.ts#L65) · intern · `xml`
+- [L68](electron/scraper/house.ts#L68) · export · `parseHouseIndex(xmlText: string): HouseReport[]`
+- [L92](electron/scraper/house.ts#L92) · export · `PdfItem`
+- [L93](electron/scraper/house.ts#L93) · export · `PdfLine`
+- [L96](electron/scraper/house.ts#L96) · export · `pdfLines(bytes: Uint8Array): Promise<PdfLine[]>`
+- [L121](electron/scraper/house.ts#L121) · export · `PtrRow`
+- [L134](electron/scraper/house.ts#L134) · intern · `DATE`
+- [L136](electron/scraper/house.ts#L136) · intern · `METADATA`
+- [L138](electron/scraper/house.ts#L138) · intern · `Columns`
+- [L140](electron/scraper/house.ts#L140) · intern · `headerColumns(line: PdfLine): Columns | null`
+- [L148](electron/scraper/house.ts#L148) · export · `parsePtrLines(lines: PdfLine[]): PtrRow[]`
+- [L190](electron/scraper/house.ts#L190) · intern · `HOUSE_BUDGET_MS`
+- [L191](electron/scraper/house.ts#L191) · intern · `pace`
+- [L193](electron/scraper/house.ts#L193) · intern · `houseGet(url: string, deadline: number): Promise<Buffer>`
+- [L208](electron/scraper/house.ts#L208) · export · `scrapeHouse(since: string, reportIssue: (message: string) => void, alreadyRead: CongressReadLookup): Promise<ChamberResult>`
+
 #### [electron/scraper/index.ts](electron/scraper/index.ts)
 
-- [L95](electron/scraper/index.ts#L95) · intern · `SIDE_KEYS`
-- [L103](electron/scraper/index.ts#L103) · intern · `scrapeCongressChain(context: BrowserContext, reportIssue: (message: string) => void): Promise<{ trades: PoliticianTrade[]; layer: string }>`
-- [L145](electron/scraper/index.ts#L145) · intern · `INSIDER_SCRAPERS`
-- [L153](electron/scraper/index.ts#L153) · intern · `OPTIONS_SCRAPERS`
-- [L160](electron/scraper/index.ts#L160) · intern · `PER_SCRAPER_TIMEOUT_MS`
-- [L161](electron/scraper/index.ts#L161) · intern · `EARNINGS_TICKER_LIMIT`
-- [L163](electron/scraper/index.ts#L163) · intern · `PREWARM_INSIDER_LIMIT`
-- [L164](electron/scraper/index.ts#L164) · intern · `PREWARM_PER_INSIDER_MS`
-- [L165](electron/scraper/index.ts#L165) · intern · `PREWARM_TOTAL_BUDGET_MS`
-- [L166](electron/scraper/index.ts#L166) · intern · `TRACK_RECORD_TTL_MS`
-- [L172](electron/scraper/index.ts#L172) · intern · `CACHEABLE_TRACK_RECORD_ERRORS`
-- [L177](electron/scraper/index.ts#L177) · intern · `SCORE_SURGE_DELTA`
-- [L184](electron/scraper/index.ts#L184) · intern · `MIN_OPTIONS_PREMIUM`
-- [L192](electron/scraper/index.ts#L192) · intern · `TRADE_WINDOW_DAYS`
-- [L200](electron/scraper/index.ts#L200) · intern · `recordTradeQuality(stat: DataQualityStat, rows: readonly RawInsiderTrade[], badTickers: number): void`
-- [L215](electron/scraper/index.ts#L215) · intern · `currentStatus`
-- [L222](electron/scraper/index.ts#L222) · intern · `scrapeInFlight`
-- [L224](electron/scraper/index.ts#L224) · export · `getScrapeStatus(): ScrapeStatus`
-- [L229](electron/scraper/index.ts#L229) · intern · `mergeOptionsActivity(current: OptionsActivity[], previous: OptionsActivity[]): OptionsActivity[]`
-- [L282](electron/scraper/index.ts#L282) · intern · `mapLimit(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void>`
-- [L299](electron/scraper/index.ts#L299) · intern · `buildAggregates(trades: RawInsiderTrade[], options: OptionsActivity[], minDollarVolume: number): TickerAggregate[]`
-- [L383](electron/scraper/index.ts#L383) · intern · `lookupBestAccuracy(agg: TickerAggregate): number | undefined`
-- [L407](electron/scraper/index.ts#L407) · intern · `prewarmTrackRecords(context: BrowserContext, aggregates: TickerAggregate[]): Promise<void>`
-- [L454](electron/scraper/index.ts#L454) · export · `StockAnalysisData`
-- [L470](electron/scraper/index.ts#L470) · intern · `TICKER_META_TTL_MS`
-- [L488](electron/scraper/index.ts#L488) · intern · `rankedForEnrichment(aggregates: TickerAggregate[]): TickerAggregate[]`
-- [L498](electron/scraper/index.ts#L498) · intern · `daysUntil(dateIso: string): number | null`
-- [L508](electron/scraper/index.ts#L508) · intern · `parseMarketCap(raw: string): number | undefined`
-- [L519](electron/scraper/index.ts#L519) · export · `fetchStockAnalysisEarnings(ticker: string): Promise<StockAnalysisData | null>`
-- [L575](electron/scraper/index.ts#L575) · export · `RunScrapeOptions`
-- [L583](electron/scraper/index.ts#L583) · export · `runScrape(opts: RunScrapeOptions): Promise<ScrapeResult>`
-- [L611](electron/scraper/index.ts#L611) · intern · `runScrapeInner(opts: RunScrapeOptions, startedAt: string): Promise<ScrapeResult>`
+- [L94](electron/scraper/index.ts#L94) · intern · `SIDE_KEYS`
+- [L101](electron/scraper/index.ts#L101) · intern · `scrapeOfficialCongress(reportIssue: (message: string) => void, alreadyRead: CongressReadLookup): Promise<ChamberResult>`
+- [L113](electron/scraper/index.ts#L113) · intern · `INSIDER_SCRAPERS`
+- [L121](electron/scraper/index.ts#L121) · intern · `OPTIONS_SCRAPERS`
+- [L128](electron/scraper/index.ts#L128) · intern · `PER_SCRAPER_TIMEOUT_MS`
+- [L129](electron/scraper/index.ts#L129) · intern · `EARNINGS_TICKER_LIMIT`
+- [L131](electron/scraper/index.ts#L131) · intern · `PREWARM_INSIDER_LIMIT`
+- [L132](electron/scraper/index.ts#L132) · intern · `PREWARM_PER_INSIDER_MS`
+- [L133](electron/scraper/index.ts#L133) · intern · `PREWARM_TOTAL_BUDGET_MS`
+- [L134](electron/scraper/index.ts#L134) · intern · `TRACK_RECORD_TTL_MS`
+- [L140](electron/scraper/index.ts#L140) · intern · `CACHEABLE_TRACK_RECORD_ERRORS`
+- [L145](electron/scraper/index.ts#L145) · intern · `SCORE_SURGE_DELTA`
+- [L152](electron/scraper/index.ts#L152) · intern · `MIN_OPTIONS_PREMIUM`
+- [L160](electron/scraper/index.ts#L160) · intern · `TRADE_WINDOW_DAYS`
+- [L168](electron/scraper/index.ts#L168) · intern · `recordTradeQuality(stat: DataQualityStat, rows: readonly RawInsiderTrade[], badTickers: number): void`
+- [L183](electron/scraper/index.ts#L183) · intern · `currentStatus`
+- [L190](electron/scraper/index.ts#L190) · intern · `scrapeInFlight`
+- [L192](electron/scraper/index.ts#L192) · export · `getScrapeStatus(): ScrapeStatus`
+- [L197](electron/scraper/index.ts#L197) · intern · `mergeOptionsActivity(current: OptionsActivity[], previous: OptionsActivity[]): OptionsActivity[]`
+- [L250](electron/scraper/index.ts#L250) · intern · `mapLimit(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void>`
+- [L267](electron/scraper/index.ts#L267) · intern · `buildAggregates(trades: RawInsiderTrade[], options: OptionsActivity[], minDollarVolume: number): TickerAggregate[]`
+- [L351](electron/scraper/index.ts#L351) · intern · `lookupBestAccuracy(agg: TickerAggregate): number | undefined`
+- [L375](electron/scraper/index.ts#L375) · intern · `prewarmTrackRecords(context: BrowserContext, aggregates: TickerAggregate[]): Promise<void>`
+- [L422](electron/scraper/index.ts#L422) · export · `StockAnalysisData`
+- [L438](electron/scraper/index.ts#L438) · intern · `TICKER_META_TTL_MS`
+- [L456](electron/scraper/index.ts#L456) · intern · `rankedForEnrichment(aggregates: TickerAggregate[]): TickerAggregate[]`
+- [L466](electron/scraper/index.ts#L466) · intern · `daysUntil(dateIso: string): number | null`
+- [L476](electron/scraper/index.ts#L476) · intern · `parseMarketCap(raw: string): number | undefined`
+- [L487](electron/scraper/index.ts#L487) · export · `fetchStockAnalysisEarnings(ticker: string): Promise<StockAnalysisData | null>`
+- [L543](electron/scraper/index.ts#L543) · export · `RunScrapeOptions`
+- [L551](electron/scraper/index.ts#L551) · export · `runScrape(opts: RunScrapeOptions): Promise<ScrapeResult>`
+- [L579](electron/scraper/index.ts#L579) · intern · `runScrapeInner(opts: RunScrapeOptions, startedAt: string): Promise<ScrapeResult>`
 
 #### [electron/scraper/insiderHistory.ts](electron/scraper/insiderHistory.ts)
 
@@ -1105,11 +1118,6 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L12](electron/scraper/optionstrat.ts#L12) · intern · `URL`
 - [L14](electron/scraper/optionstrat.ts#L14) · export · `scrapeOptionStrat(context: BrowserContext): Promise<OptionsActivity[]>`
 
-#### [electron/scraper/quiverData.ts](electron/scraper/quiverData.ts)
-
-- [L1](electron/scraper/quiverData.ts#L1) · intern · `Literal`
-- [L4](electron/scraper/quiverData.ts#L4) · export · `parseQuiverData(html: string): Literal[]`
-
 #### [electron/scraper/quiverquant.ts](electron/scraper/quiverquant.ts)
 
 - [L11](electron/scraper/quiverquant.ts#L11) · intern · `TITLE_BOUNDARY`
@@ -1156,20 +1164,20 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L205](electron/scraper/sellside.ts#L205) · intern · `asArray(v: T | T[] | undefined | null): T[]`
 - [L210](electron/scraper/sellside.ts#L210) · export · `fetchEdgarForm144(reportIssue: (message: string) => void = console.warn): Promise<InsiderFlowRow[]>`
 
-#### [electron/scraper/senatewatcher.ts](electron/scraper/senatewatcher.ts)
+#### [electron/scraper/senate.ts](electron/scraper/senate.ts)
 
-- [L21](electron/scraper/senatewatcher.ts#L21) · intern · `UA`
-- [L23](electron/scraper/senatewatcher.ts#L23) · intern · `MAX_RETRIES`
-- [L24](electron/scraper/senatewatcher.ts#L24) · intern · `RECENT_DAYS`
-- [L26](electron/scraper/senatewatcher.ts#L26) · intern · `SENATE_URLS`
-- [L32](electron/scraper/senatewatcher.ts#L32) · intern · `HOUSE_URLS`
-- [L38](electron/scraper/senatewatcher.ts#L38) · intern · `sleep`
-- [L40](electron/scraper/senatewatcher.ts#L40) · intern · `WatcherTxn`
-- [L53](electron/scraper/senatewatcher.ts#L53) · intern · `daysBetweenYmd(from: string, to: string): number | null`
-- [L60](electron/scraper/senatewatcher.ts#L60) · intern · `fetchJsonArray(urls: string[]): Promise<WatcherTxn[]>`
-- [L86](electron/scraper/senatewatcher.ts#L86) · intern · `mapWatcherRows(rows: WatcherTxn[], chamber: 'House' | 'Senate', scrapedAt: string, cutoff: string): PoliticianTrade[]`
-- [L137](electron/scraper/senatewatcher.ts#L137) · export · `scrapeCongressWatchers(reportIssue: (message: string) => void = console.warn): Promise<PoliticianTrade[]>`
-- [L166](electron/scraper/senatewatcher.ts#L166) · export · `scrapeSenateWatcher(): Promise<PoliticianTrade[]>`
+- [L20](electron/scraper/senate.ts#L20) · export · `SENATE_BASE`
+- [L22](electron/scraper/senate.ts#L22) · export · `SenateReport`
+- [L30](electron/scraper/senate.ts#L30) · export · `SenateRow`
+- [L40](electron/scraper/senate.ts#L40) · intern · `ENTITIES`
+- [L43](electron/scraper/senate.ts#L43) · export · `htmlText(fragment: string): string`
+- [L55](electron/scraper/senate.ts#L55) · export · `parseSenateSearch(json: unknown): { total: number; reports: SenateReport[] }`
+- [L76](electron/scraper/senate.ts#L76) · export · `parseSenatePtr(html: string): SenateRow[]`
+- [L93](electron/scraper/senate.ts#L93) · intern · `SENATE_BUDGET_MS`
+- [L94](electron/scraper/senate.ts#L94) · intern · `SEARCH_PAGE`
+- [L95](electron/scraper/senate.ts#L95) · intern · `pace`
+- [L98](electron/scraper/senate.ts#L98) · intern · `SenateSession`
+- [L159](electron/scraper/senate.ts#L159) · export · `scrapeSenate(since: string, reportIssue: (message: string) => void, alreadyRead: CongressReadLookup): Promise<ChamberResult>`
 
 #### [electron/scraper/stockstats.ts](electron/scraper/stockstats.ts)
 
@@ -1199,23 +1207,23 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L43](electron/scraper/util.ts#L43) · export · `SanitizedAmounts`
 - [L54](electron/scraper/util.ts#L54) · export · `sanitizeTradeAmounts(shares: number, price: number | undefined, value: number): SanitizedAmounts | null`
 - [L118](electron/scraper/util.ts#L118) · intern · `TICKER_SHAPE`
-- [L128](electron/scraper/util.ts#L128) · intern · `TICKER_SENTINEL`
-- [L131](electron/scraper/util.ts#L131) · export · `isValidTicker(raw?: string | null): boolean`
-- [L148](electron/scraper/util.ts#L148) · export · `canonicalTicker(raw?: string | null): string`
-- [L153](electron/scraper/util.ts#L153) · export · `yahooTicker(raw?: string | null): string`
-- [L172](electron/scraper/util.ts#L172) · export · `repairDoubledTicker(ticker: string, isRegistered: (t: string) => boolean): string`
-- [L187](electron/scraper/util.ts#L187) · export · `sanitizeTickerRows(rows: readonly T[], isRegistered?: (t: string) => boolean): { kept: T[]; rejected: string[]; repaired: number }`
-- [L213](electron/scraper/util.ts#L213) · export · `parseDate(raw?: string | null): string`
-- [L275](electron/scraper/util.ts#L275) · export · `cleanTicker(raw?: string | null): string`
-- [L280](electron/scraper/util.ts#L280) · export · `cleanText(raw?: string | null): string`
-- [L288](electron/scraper/util.ts#L288) · export · `ExtractedTable`
-- [L302](electron/scraper/util.ts#L302) · export · `extractTable(page: Page, selector: string): Promise<ExtractedTable>`
-- [L412](electron/scraper/util.ts#L412) · export · `extractFirstTable(page: Page, selectors: string[]): Promise<ExtractedTable>`
-- [L438](electron/scraper/util.ts#L438) · export · `extractRowAttribute(page: Page, selector: string, pattern: string): Promise<(string | null)[]>`
-- [L470](electron/scraper/util.ts#L470) · export · `colIndex(headers: string[], aliases: string[]): number`
-- [L481](electron/scraper/util.ts#L481) · export · `cell(row: string[], idx: number): string`
-- [L485](electron/scraper/util.ts#L485) · export · `StockPageVerdict`
-- [L506](electron/scraper/util.ts#L506) · export · `classifyStockPageResponse(status: number, redirected: boolean): StockPageVerdict`
+- [L127](electron/scraper/util.ts#L127) · intern · `TICKER_SENTINEL`
+- [L130](electron/scraper/util.ts#L130) · export · `isValidTicker(raw?: string | null): boolean`
+- [L147](electron/scraper/util.ts#L147) · export · `canonicalTicker(raw?: string | null): string`
+- [L152](electron/scraper/util.ts#L152) · export · `yahooTicker(raw?: string | null): string`
+- [L171](electron/scraper/util.ts#L171) · export · `repairDoubledTicker(ticker: string, isRegistered: (t: string) => boolean): string`
+- [L186](electron/scraper/util.ts#L186) · export · `sanitizeTickerRows(rows: readonly T[], isRegistered?: (t: string) => boolean): { kept: T[]; rejected: string[]; repaired: number }`
+- [L212](electron/scraper/util.ts#L212) · export · `parseDate(raw?: string | null): string`
+- [L274](electron/scraper/util.ts#L274) · export · `cleanTicker(raw?: string | null): string`
+- [L279](electron/scraper/util.ts#L279) · export · `cleanText(raw?: string | null): string`
+- [L287](electron/scraper/util.ts#L287) · export · `ExtractedTable`
+- [L301](electron/scraper/util.ts#L301) · export · `extractTable(page: Page, selector: string): Promise<ExtractedTable>`
+- [L411](electron/scraper/util.ts#L411) · export · `extractFirstTable(page: Page, selectors: string[]): Promise<ExtractedTable>`
+- [L437](electron/scraper/util.ts#L437) · export · `extractRowAttribute(page: Page, selector: string, pattern: string): Promise<(string | null)[]>`
+- [L469](electron/scraper/util.ts#L469) · export · `colIndex(headers: string[], aliases: string[]): number`
+- [L480](electron/scraper/util.ts#L480) · export · `cell(row: string[], idx: number): string`
+- [L484](electron/scraper/util.ts#L484) · export · `StockPageVerdict`
+- [L505](electron/scraper/util.ts#L505) · export · `classifyStockPageResponse(status: number, redirected: boolean): StockPageVerdict`
 
 #### [electron/securityBoundary.ts](electron/securityBoundary.ts)
 
@@ -1829,11 +1837,11 @@ Das folgende Verzeichnis ist aus dem geprüften Quellstand abgeleitet. Es nennt 
 - [L26](src/lib/sampleData.ts#L26) · intern · `SampleOpts`
 - [L53](src/lib/sampleData.ts#L53) · intern · `buildSignal(o: SampleOpts): Signal`
 - [L172](src/lib/sampleData.ts#L172) · intern · `pol(politician: string, chamber: 'House' | 'Senate', party: string, type: 'buy' | 'sell', amt: number, ageDays: number, daysToDisclose: number, committee?: string): PoliticianTrade`
-- [L197](src/lib/sampleData.ts#L197) · export · `sampleSignals`
-- [L217](src/lib/sampleData.ts#L217) · export · `sampleWatchlist`
-- [L224](src/lib/sampleData.ts#L224) · export · `sampleLogs`
-- [L240](src/lib/sampleData.ts#L240) · export · `sampleTrackRecord(name: string): InsiderTrackRecord`
-- [L281](src/lib/sampleData.ts#L281) · export · `samplePortfolio(): PortfolioState`
+- [L198](src/lib/sampleData.ts#L198) · export · `sampleSignals`
+- [L218](src/lib/sampleData.ts#L218) · export · `sampleWatchlist`
+- [L225](src/lib/sampleData.ts#L225) · export · `sampleLogs`
+- [L241](src/lib/sampleData.ts#L241) · export · `sampleTrackRecord(name: string): InsiderTrackRecord`
+- [L282](src/lib/sampleData.ts#L282) · export · `samplePortfolio(): PortfolioState`
 
 #### [src/lib/signal-language.ts](src/lib/signal-language.ts)
 
@@ -1969,156 +1977,156 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 - [L15](src/types/index.ts#L15) · export · `TransactionType`
 - [L17](src/types/index.ts#L17) · export · `ScraperSource`
 - [L33](src/types/index.ts#L33) · export · `PoliticianTrade`
-- [L50](src/types/index.ts#L50) · export · `PoliticianComboTier`
-- [L53](src/types/index.ts#L53) · export · `RawInsiderTrade`
-- [L96](src/types/index.ts#L96) · export · `OptionsActivity`
-- [L132](src/types/index.ts#L132) · export · `ScoreBreakdown`
-- [L204](src/types/index.ts#L204) · export · `DormantFactor`
-- [L212](src/types/index.ts#L212) · export · `Signal`
-- [L255](src/types/index.ts#L255) · export · `InsiderFlowSummary`
-- [L264](src/types/index.ts#L264) · export · `EquityStatsSummary`
-- [L273](src/types/index.ts#L273) · export · `TickerAggregate`
-- [L320](src/types/index.ts#L320) · export · `InsiderHistoricalTrade`
-- [L345](src/types/index.ts#L345) · export · `InsiderPattern`
-- [L347](src/types/index.ts#L347) · export · `classifyInsiderPattern(purchaseDates: readonly string[]): InsiderPattern | null`
-- [L369](src/types/index.ts#L369) · export · `InsiderTrackRecord`
-- [L393](src/types/index.ts#L393) · export · `VixQuote`
-- [L400](src/types/index.ts#L400) · export · `SignalPerformance`
-- [L416](src/types/index.ts#L416) · export · `TimeRange`
-- [L417](src/types/index.ts#L417) · export · `TypeFilter`
-- [L418](src/types/index.ts#L418) · export · `ConvictionFilter`
-- [L419](src/types/index.ts#L419) · export · `SortKey`
-- [L421](src/types/index.ts#L421) · export · `SignalFilter`
-- [L440](src/types/index.ts#L440) · export · `DEFAULT_FILTER`
-- [L452](src/types/index.ts#L452) · export · `WatchlistItem`
-- [L468](src/types/index.ts#L468) · export · `DataQualityStat`
-- [L485](src/types/index.ts#L485) · export · `DataQualityReport`
-- [L488](src/types/index.ts#L488) · export · `dropRate(stat: DataQualityStat): number`
-- [L494](src/types/index.ts#L494) · export · `repairRate(stat: DataQualityStat): number`
-- [L499](src/types/index.ts#L499) · export · `ScrapeLogEntry`
-- [L517](src/types/index.ts#L517) · export · `ScrapeStatus`
-- [L528](src/types/index.ts#L528) · export · `ScrapeError`
-- [L537](src/types/index.ts#L537) · export · `FilingEvent`
-- [L548](src/types/index.ts#L548) · export · `isActivistFiling(type: string): boolean`
-- [L556](src/types/index.ts#L556) · export · `PerformanceTierStats`
-- [L565](src/types/index.ts#L565) · export · `PerformanceBucketStats`
-- [L572](src/types/index.ts#L572) · export · `PerformanceReport`
-- [L588](src/types/index.ts#L588) · export · `AlertScope`
-- [L589](src/types/index.ts#L589) · export · `AlertCondition`
-- [L591](src/types/index.ts#L591) · export · `AlertRule`
-- [L603](src/types/index.ts#L603) · export · `AlertHit`
-- [L609](src/types/index.ts#L609) · export · `ALERT_CONDITION_LABELS`
-- [L622](src/types/index.ts#L622) · export · `evaluateAlertRules(rules: readonly AlertRule[], current: readonly Signal[], previous: readonly Signal[], watchlistTickers: readonly string[]): AlertHit[]`
-- [L683](src/types/index.ts#L683) · export · `SourceHealthIssue`
-- [L712](src/types/index.ts#L712) · export · `computeSourceHealth(enabledKeys: readonly string[], runsNewestFirst: readonly Record<string, number>[]): SourceHealthIssue[]`
-- [L761](src/types/index.ts#L761) · export · `SourceStatus`
-- [L782](src/types/index.ts#L782) · export · `sourceStatus(issue: SourceHealthIssue | undefined, counts: readonly number[]): SourceStatus`
-- [L795](src/types/index.ts#L795) · export · `ScrapeResult`
-- [L821](src/types/index.ts#L821) · export · `AppSettings`
-- [L855](src/types/index.ts#L855) · export · `TxTier`
-- [L857](src/types/index.ts#L857) · export · `TxClassification`
-- [L867](src/types/index.ts#L867) · export · `classifyTransaction(raw: string): TxClassification`
-- [L928](src/types/index.ts#L928) · intern · `INSIDER_ROLE_SUFFIXES`
-- [L949](src/types/index.ts#L949) · export · `normalizeInsiderName(name: string): string`
-- [L978](src/types/index.ts#L978) · export · `daysBetween(fromIso?: string | null, toMs: number = Date.now()): number | null`
-- [L984](src/types/index.ts#L984) · export · `businessDaysBetween(startIso?: string | null, endIso?: string | null): number | null`
-- [L1004](src/types/index.ts#L1004) · export · `isLateFiling(tradeDate?: string | null, filingDate?: string | null): boolean`
-- [L1021](src/types/index.ts#L1021) · export · `getFreshnessMultiplier(ageDays: number | null, decayRate = 0.115, floor = 0.15): number`
-- [L1052](src/types/index.ts#L1052) · export · `ScoringConfig`
-- [L1067](src/types/index.ts#L1067) · export · `DEFAULT_SCORING_CONFIG`
-- [L1076](src/types/index.ts#L1076) · export · `FreshnessLevel`
-- [L1078](src/types/index.ts#L1078) · export · `getFreshnessLevel(ageDays: number | null): FreshnessLevel`
-- [L1092](src/types/index.ts#L1092) · intern · `startOfDayMs(now = Date.now()): number`
-- [L1104](src/types/index.ts#L1104) · intern · `signalTradeMs(s: Signal): number | null`
-- [L1114](src/types/index.ts#L1114) · export · `isComboSignal(s: Signal): boolean`
-- [L1118](src/types/index.ts#L1118) · export · `filterSignals(signals: Signal[], filter: SignalFilter): Signal[]`
-- [L1166](src/types/index.ts#L1166) · export · `RoleCategory`
-- [L1172](src/types/index.ts#L1172) · export · `ROLE_CATEGORIES`
-- [L1181](src/types/index.ts#L1181) · export · `SourceMeta`
-- [L1190](src/types/index.ts#L1190) · export · `SCRAPER_SOURCES`
-- [L1208](src/types/index.ts#L1208) · export · `SIDE_PIPELINE_SOURCES`
-- [L1215](src/types/index.ts#L1215) · export · `sourceLabel(key: string): string`
-- [L1226](src/types/index.ts#L1226) · export · `NewsItem`
-- [L1235](src/types/index.ts#L1235) · export · `LoginGating`
-- [L1237](src/types/index.ts#L1237) · export · `LoginPlatform`
-- [L1256](src/types/index.ts#L1256) · export · `LOGIN_PLATFORMS`
-- [L1265](src/types/index.ts#L1265) · export · `AuthInfo`
-- [L1271](src/types/index.ts#L1271) · export · `AuthStatus`
-- [L1274](src/types/index.ts#L1274) · export · `isSourceUnlocked(sourceKey: ScraperSource, auth: AuthStatus): boolean`
-- [L1280](src/types/index.ts#L1280) · export · `CONVICTION_THRESHOLDS`
-- [L1294](src/types/index.ts#L1294) · export · `COMBO_SOFT_MULT`
-- [L1295](src/types/index.ts#L1295) · export · `POLITICIAN_INSIDER_SOFT_MULT`
-- [L1296](src/types/index.ts#L1296) · export · `POLITICIAN_OPTIONS_SOFT_MULT`
-- [L1297](src/types/index.ts#L1297) · export · `MEGA_SOFT_MULT`
-- [L1300](src/types/index.ts#L1300) · export · `POLITICIAN_COMBO_SOFT_MULT`
-- [L1310](src/types/index.ts#L1310) · export · `LEGACY_POLITICIAN_COMBO_BONUS`
-- [L1317](src/types/index.ts#L1317) · export · `CORROBORATION_GATE`
-- [L1323](src/types/index.ts#L1323) · export · `MAX_INSIDER_TIMING_MULT`
-- [L1328](src/types/index.ts#L1328) · export · `MAX_OPTION_BASE_POINTS`
-- [L1330](src/types/index.ts#L1330) · export · `MAX_SINGLE_OPTION_POINTS`
-- [L1335](src/types/index.ts#L1335) · export · `MAX_OPTIONS_SCORE_TOTAL`
-- [L1342](src/types/index.ts#L1342) · export · `MIN_TRACK_RECORD_TRADES`
-- [L1345](src/types/index.ts#L1345) · export · `TRACK_RECORD_EVENT_WINDOW_DAYS`
-- [L1358](src/types/index.ts#L1358) · export · `independentPurchases(trades: readonly T[], windowDays = TRACK_RECORD_EVENT_WINDOW_DAYS): T[]`
-- [L1377](src/types/index.ts#L1377) · export · `TRACK_RECORD_SHRINKAGE_K`
-- [L1384](src/types/index.ts#L1384) · export · `shrunkAccuracy(wins: number, total: number, k = TRACK_RECORD_SHRINKAGE_K): number`
-- [L1389](src/types/index.ts#L1389) · export · `DEFAULT_SETTINGS`
-- [L1475](src/types/index.ts#L1475) · export · `PORTFOLIO_ENTRY_SCORE`
-- [L1477](src/types/index.ts#L1477) · export · `PORTFOLIO_SCORE_SPAN`
-- [L1478](src/types/index.ts#L1478) · export · `PORTFOLIO_BASE_WEIGHT`
-- [L1479](src/types/index.ts#L1479) · export · `PORTFOLIO_MIN_WEIGHT`
-- [L1480](src/types/index.ts#L1480) · export · `PORTFOLIO_MAX_WEIGHT`
-- [L1481](src/types/index.ts#L1481) · export · `PORTFOLIO_MAX_POSITIONS`
-- [L1483](src/types/index.ts#L1483) · export · `PORTFOLIO_MIN_TICKET`
-- [L1485](src/types/index.ts#L1485) · export · `PORTFOLIO_REENTRY_COOLDOWN_DAYS`
-- [L1490](src/types/index.ts#L1490) · export · `PORTFOLIO_TAKE_PROFIT`
-- [L1493](src/types/index.ts#L1493) · export · `PORTFOLIO_STOP_LOSS`
-- [L1496](src/types/index.ts#L1496) · export · `PORTFOLIO_MAX_HOLD_DAYS`
-- [L1500](src/types/index.ts#L1500) · export · `PORTFOLIO_TRAIL_ARM`
-- [L1501](src/types/index.ts#L1501) · export · `PORTFOLIO_TRAIL_DISTANCE`
-- [L1507](src/types/index.ts#L1507) · export · `PORTFOLIO_SIGMA_LOOKBACK_DAYS`
-- [L1509](src/types/index.ts#L1509) · export · `PORTFOLIO_TRADING_DAYS_PER_CALENDAR_DAY`
-- [L1511](src/types/index.ts#L1511) · export · `PORTFOLIO_SLIPPAGE_BPS`
-- [L1512](src/types/index.ts#L1512) · export · `PORTFOLIO_STARTING_CASH`
-- [L1522](src/types/index.ts#L1522) · export · `PORTFOLIO_INCEPTION`
-- [L1527](src/types/index.ts#L1527) · export · `PORTFOLIO_PRICE_SEARCH_DAYS`
-- [L1529](src/types/index.ts#L1529) · export · `PORTFOLIO_SESSION_CLOSE_UTC_HOUR`
-- [L1531](src/types/index.ts#L1531) · export · `PortfolioCashPolicy`
-- [L1532](src/types/index.ts#L1532) · export · `PortfolioExitReason`
-- [L1533](src/types/index.ts#L1533) · export · `PortfolioEventKind`
-- [L1558](src/types/index.ts#L1558) · export · `PortfolioSigmaBarriers`
-- [L1569](src/types/index.ts#L1569) · export · `PortfolioConfig`
-- [L1610](src/types/index.ts#L1610) · export · `DEFAULT_PORTFOLIO_CONFIG`
-- [L1634](src/types/index.ts#L1634) · export · `PORTFOLIO_EXIT_POLICY_ID`
-- [L1635](src/types/index.ts#L1635) · export · `PORTFOLIO_EXIT_POLICY_DEFINED_AT`
-- [L1636](src/types/index.ts#L1636) · export · `PORTFOLIO_SELECTED_EXIT_POLICY`
-- [L1657](src/types/index.ts#L1657) · export · `PORTFOLIO_CONFIG_VERSION`
-- [L1663](src/types/index.ts#L1663) · export · `PORTFOLIO_V1_EXIT_DEFAULTS`
-- [L1672](src/types/index.ts#L1672) · export · `PORTFOLIO_V2_DEFAULTS`
-- [L1683](src/types/index.ts#L1683) · export · `PORTFOLIO_SUPERSEDED_DEFAULTS`
-- [L1689](src/types/index.ts#L1689) · export · `PortfolioSignalSource`
-- [L1691](src/types/index.ts#L1691) · export · `PortfolioCandidate`
-- [L1700](src/types/index.ts#L1700) · export · `PortfolioPosition`
-- [L1721](src/types/index.ts#L1721) · export · `PortfolioOpenPosition`
-- [L1736](src/types/index.ts#L1736) · export · `PortfolioClosedPosition`
-- [L1743](src/types/index.ts#L1743) · export · `PortfolioEquityPoint`
-- [L1757](src/types/index.ts#L1757) · export · `PortfolioEvent`
-- [L1766](src/types/index.ts#L1766) · export · `PortfolioWindowKey`
-- [L1769](src/types/index.ts#L1769) · export · `PORTFOLIO_WINDOWS`
-- [L1777](src/types/index.ts#L1777) · export · `PortfolioWindowStat`
-- [L1789](src/types/index.ts#L1789) · export · `PortfolioMetric`
-- [L1797](src/types/index.ts#L1797) · export · `PortfolioTradeStats`
-- [L1814](src/types/index.ts#L1814) · export · `PortfolioStats`
-- [L1825](src/types/index.ts#L1825) · export · `PORTFOLIO_MIN_DAYS_CAGR`
-- [L1826](src/types/index.ts#L1826) · export · `PORTFOLIO_MIN_DAYS_SHARPE`
-- [L1828](src/types/index.ts#L1828) · export · `PORTFOLIO_SMALL_SAMPLE_N`
-- [L1830](src/types/index.ts#L1830) · export · `PortfolioMeta`
-- [L1869](src/types/index.ts#L1869) · export · `PortfolioExperiment`
-- [L1877](src/types/index.ts#L1877) · export · `PortfolioState`
-- [L1893](src/types/index.ts#L1893) · export · `InsiderTrackerAPI`
-- [L1998](src/types/index.ts#L1998) · export · `BIG_PLAYERS`
-- [L2031](src/types/index.ts#L2031) · export · `isBigPlayer(ticker: string): boolean`
-- [L2041](src/types/index.ts#L2041) · export · `isBigPlayerByCap(ticker: string, marketCap?: number): boolean`
+- [L52](src/types/index.ts#L52) · export · `PoliticianComboTier`
+- [L55](src/types/index.ts#L55) · export · `RawInsiderTrade`
+- [L98](src/types/index.ts#L98) · export · `OptionsActivity`
+- [L134](src/types/index.ts#L134) · export · `ScoreBreakdown`
+- [L206](src/types/index.ts#L206) · export · `DormantFactor`
+- [L214](src/types/index.ts#L214) · export · `Signal`
+- [L257](src/types/index.ts#L257) · export · `InsiderFlowSummary`
+- [L266](src/types/index.ts#L266) · export · `EquityStatsSummary`
+- [L275](src/types/index.ts#L275) · export · `TickerAggregate`
+- [L322](src/types/index.ts#L322) · export · `InsiderHistoricalTrade`
+- [L347](src/types/index.ts#L347) · export · `InsiderPattern`
+- [L349](src/types/index.ts#L349) · export · `classifyInsiderPattern(purchaseDates: readonly string[]): InsiderPattern | null`
+- [L371](src/types/index.ts#L371) · export · `InsiderTrackRecord`
+- [L395](src/types/index.ts#L395) · export · `VixQuote`
+- [L402](src/types/index.ts#L402) · export · `SignalPerformance`
+- [L418](src/types/index.ts#L418) · export · `TimeRange`
+- [L419](src/types/index.ts#L419) · export · `TypeFilter`
+- [L420](src/types/index.ts#L420) · export · `ConvictionFilter`
+- [L421](src/types/index.ts#L421) · export · `SortKey`
+- [L423](src/types/index.ts#L423) · export · `SignalFilter`
+- [L442](src/types/index.ts#L442) · export · `DEFAULT_FILTER`
+- [L454](src/types/index.ts#L454) · export · `WatchlistItem`
+- [L470](src/types/index.ts#L470) · export · `DataQualityStat`
+- [L487](src/types/index.ts#L487) · export · `DataQualityReport`
+- [L490](src/types/index.ts#L490) · export · `dropRate(stat: DataQualityStat): number`
+- [L496](src/types/index.ts#L496) · export · `repairRate(stat: DataQualityStat): number`
+- [L501](src/types/index.ts#L501) · export · `ScrapeLogEntry`
+- [L519](src/types/index.ts#L519) · export · `ScrapeStatus`
+- [L530](src/types/index.ts#L530) · export · `ScrapeError`
+- [L539](src/types/index.ts#L539) · export · `FilingEvent`
+- [L550](src/types/index.ts#L550) · export · `isActivistFiling(type: string): boolean`
+- [L558](src/types/index.ts#L558) · export · `PerformanceTierStats`
+- [L567](src/types/index.ts#L567) · export · `PerformanceBucketStats`
+- [L574](src/types/index.ts#L574) · export · `PerformanceReport`
+- [L590](src/types/index.ts#L590) · export · `AlertScope`
+- [L591](src/types/index.ts#L591) · export · `AlertCondition`
+- [L593](src/types/index.ts#L593) · export · `AlertRule`
+- [L605](src/types/index.ts#L605) · export · `AlertHit`
+- [L611](src/types/index.ts#L611) · export · `ALERT_CONDITION_LABELS`
+- [L624](src/types/index.ts#L624) · export · `evaluateAlertRules(rules: readonly AlertRule[], current: readonly Signal[], previous: readonly Signal[], watchlistTickers: readonly string[]): AlertHit[]`
+- [L685](src/types/index.ts#L685) · export · `SourceHealthIssue`
+- [L714](src/types/index.ts#L714) · export · `computeSourceHealth(enabledKeys: readonly string[], runsNewestFirst: readonly Record<string, number>[]): SourceHealthIssue[]`
+- [L763](src/types/index.ts#L763) · export · `SourceStatus`
+- [L784](src/types/index.ts#L784) · export · `sourceStatus(issue: SourceHealthIssue | undefined, counts: readonly number[]): SourceStatus`
+- [L797](src/types/index.ts#L797) · export · `ScrapeResult`
+- [L823](src/types/index.ts#L823) · export · `AppSettings`
+- [L857](src/types/index.ts#L857) · export · `TxTier`
+- [L859](src/types/index.ts#L859) · export · `TxClassification`
+- [L869](src/types/index.ts#L869) · export · `classifyTransaction(raw: string): TxClassification`
+- [L930](src/types/index.ts#L930) · intern · `INSIDER_ROLE_SUFFIXES`
+- [L951](src/types/index.ts#L951) · export · `normalizeInsiderName(name: string): string`
+- [L980](src/types/index.ts#L980) · export · `daysBetween(fromIso?: string | null, toMs: number = Date.now()): number | null`
+- [L986](src/types/index.ts#L986) · export · `businessDaysBetween(startIso?: string | null, endIso?: string | null): number | null`
+- [L1006](src/types/index.ts#L1006) · export · `isLateFiling(tradeDate?: string | null, filingDate?: string | null): boolean`
+- [L1023](src/types/index.ts#L1023) · export · `getFreshnessMultiplier(ageDays: number | null, decayRate = 0.115, floor = 0.15): number`
+- [L1054](src/types/index.ts#L1054) · export · `ScoringConfig`
+- [L1069](src/types/index.ts#L1069) · export · `DEFAULT_SCORING_CONFIG`
+- [L1078](src/types/index.ts#L1078) · export · `FreshnessLevel`
+- [L1080](src/types/index.ts#L1080) · export · `getFreshnessLevel(ageDays: number | null): FreshnessLevel`
+- [L1094](src/types/index.ts#L1094) · intern · `startOfDayMs(now = Date.now()): number`
+- [L1106](src/types/index.ts#L1106) · intern · `signalTradeMs(s: Signal): number | null`
+- [L1116](src/types/index.ts#L1116) · export · `isComboSignal(s: Signal): boolean`
+- [L1120](src/types/index.ts#L1120) · export · `filterSignals(signals: Signal[], filter: SignalFilter): Signal[]`
+- [L1168](src/types/index.ts#L1168) · export · `RoleCategory`
+- [L1174](src/types/index.ts#L1174) · export · `ROLE_CATEGORIES`
+- [L1183](src/types/index.ts#L1183) · export · `SourceMeta`
+- [L1192](src/types/index.ts#L1192) · export · `SCRAPER_SOURCES`
+- [L1210](src/types/index.ts#L1210) · export · `SIDE_PIPELINE_SOURCES`
+- [L1217](src/types/index.ts#L1217) · export · `sourceLabel(key: string): string`
+- [L1228](src/types/index.ts#L1228) · export · `NewsItem`
+- [L1237](src/types/index.ts#L1237) · export · `LoginGating`
+- [L1239](src/types/index.ts#L1239) · export · `LoginPlatform`
+- [L1258](src/types/index.ts#L1258) · export · `LOGIN_PLATFORMS`
+- [L1267](src/types/index.ts#L1267) · export · `AuthInfo`
+- [L1273](src/types/index.ts#L1273) · export · `AuthStatus`
+- [L1276](src/types/index.ts#L1276) · export · `isSourceUnlocked(sourceKey: ScraperSource, auth: AuthStatus): boolean`
+- [L1282](src/types/index.ts#L1282) · export · `CONVICTION_THRESHOLDS`
+- [L1296](src/types/index.ts#L1296) · export · `COMBO_SOFT_MULT`
+- [L1297](src/types/index.ts#L1297) · export · `POLITICIAN_INSIDER_SOFT_MULT`
+- [L1298](src/types/index.ts#L1298) · export · `POLITICIAN_OPTIONS_SOFT_MULT`
+- [L1299](src/types/index.ts#L1299) · export · `MEGA_SOFT_MULT`
+- [L1302](src/types/index.ts#L1302) · export · `POLITICIAN_COMBO_SOFT_MULT`
+- [L1312](src/types/index.ts#L1312) · export · `LEGACY_POLITICIAN_COMBO_BONUS`
+- [L1319](src/types/index.ts#L1319) · export · `CORROBORATION_GATE`
+- [L1325](src/types/index.ts#L1325) · export · `MAX_INSIDER_TIMING_MULT`
+- [L1330](src/types/index.ts#L1330) · export · `MAX_OPTION_BASE_POINTS`
+- [L1332](src/types/index.ts#L1332) · export · `MAX_SINGLE_OPTION_POINTS`
+- [L1337](src/types/index.ts#L1337) · export · `MAX_OPTIONS_SCORE_TOTAL`
+- [L1344](src/types/index.ts#L1344) · export · `MIN_TRACK_RECORD_TRADES`
+- [L1347](src/types/index.ts#L1347) · export · `TRACK_RECORD_EVENT_WINDOW_DAYS`
+- [L1360](src/types/index.ts#L1360) · export · `independentPurchases(trades: readonly T[], windowDays = TRACK_RECORD_EVENT_WINDOW_DAYS): T[]`
+- [L1379](src/types/index.ts#L1379) · export · `TRACK_RECORD_SHRINKAGE_K`
+- [L1386](src/types/index.ts#L1386) · export · `shrunkAccuracy(wins: number, total: number, k = TRACK_RECORD_SHRINKAGE_K): number`
+- [L1391](src/types/index.ts#L1391) · export · `DEFAULT_SETTINGS`
+- [L1477](src/types/index.ts#L1477) · export · `PORTFOLIO_ENTRY_SCORE`
+- [L1479](src/types/index.ts#L1479) · export · `PORTFOLIO_SCORE_SPAN`
+- [L1480](src/types/index.ts#L1480) · export · `PORTFOLIO_BASE_WEIGHT`
+- [L1481](src/types/index.ts#L1481) · export · `PORTFOLIO_MIN_WEIGHT`
+- [L1482](src/types/index.ts#L1482) · export · `PORTFOLIO_MAX_WEIGHT`
+- [L1483](src/types/index.ts#L1483) · export · `PORTFOLIO_MAX_POSITIONS`
+- [L1485](src/types/index.ts#L1485) · export · `PORTFOLIO_MIN_TICKET`
+- [L1487](src/types/index.ts#L1487) · export · `PORTFOLIO_REENTRY_COOLDOWN_DAYS`
+- [L1492](src/types/index.ts#L1492) · export · `PORTFOLIO_TAKE_PROFIT`
+- [L1495](src/types/index.ts#L1495) · export · `PORTFOLIO_STOP_LOSS`
+- [L1498](src/types/index.ts#L1498) · export · `PORTFOLIO_MAX_HOLD_DAYS`
+- [L1502](src/types/index.ts#L1502) · export · `PORTFOLIO_TRAIL_ARM`
+- [L1503](src/types/index.ts#L1503) · export · `PORTFOLIO_TRAIL_DISTANCE`
+- [L1509](src/types/index.ts#L1509) · export · `PORTFOLIO_SIGMA_LOOKBACK_DAYS`
+- [L1511](src/types/index.ts#L1511) · export · `PORTFOLIO_TRADING_DAYS_PER_CALENDAR_DAY`
+- [L1513](src/types/index.ts#L1513) · export · `PORTFOLIO_SLIPPAGE_BPS`
+- [L1514](src/types/index.ts#L1514) · export · `PORTFOLIO_STARTING_CASH`
+- [L1524](src/types/index.ts#L1524) · export · `PORTFOLIO_INCEPTION`
+- [L1529](src/types/index.ts#L1529) · export · `PORTFOLIO_PRICE_SEARCH_DAYS`
+- [L1531](src/types/index.ts#L1531) · export · `PORTFOLIO_SESSION_CLOSE_UTC_HOUR`
+- [L1533](src/types/index.ts#L1533) · export · `PortfolioCashPolicy`
+- [L1534](src/types/index.ts#L1534) · export · `PortfolioExitReason`
+- [L1535](src/types/index.ts#L1535) · export · `PortfolioEventKind`
+- [L1560](src/types/index.ts#L1560) · export · `PortfolioSigmaBarriers`
+- [L1571](src/types/index.ts#L1571) · export · `PortfolioConfig`
+- [L1612](src/types/index.ts#L1612) · export · `DEFAULT_PORTFOLIO_CONFIG`
+- [L1636](src/types/index.ts#L1636) · export · `PORTFOLIO_EXIT_POLICY_ID`
+- [L1637](src/types/index.ts#L1637) · export · `PORTFOLIO_EXIT_POLICY_DEFINED_AT`
+- [L1638](src/types/index.ts#L1638) · export · `PORTFOLIO_SELECTED_EXIT_POLICY`
+- [L1659](src/types/index.ts#L1659) · export · `PORTFOLIO_CONFIG_VERSION`
+- [L1665](src/types/index.ts#L1665) · export · `PORTFOLIO_V1_EXIT_DEFAULTS`
+- [L1674](src/types/index.ts#L1674) · export · `PORTFOLIO_V2_DEFAULTS`
+- [L1685](src/types/index.ts#L1685) · export · `PORTFOLIO_SUPERSEDED_DEFAULTS`
+- [L1691](src/types/index.ts#L1691) · export · `PortfolioSignalSource`
+- [L1693](src/types/index.ts#L1693) · export · `PortfolioCandidate`
+- [L1702](src/types/index.ts#L1702) · export · `PortfolioPosition`
+- [L1723](src/types/index.ts#L1723) · export · `PortfolioOpenPosition`
+- [L1738](src/types/index.ts#L1738) · export · `PortfolioClosedPosition`
+- [L1745](src/types/index.ts#L1745) · export · `PortfolioEquityPoint`
+- [L1759](src/types/index.ts#L1759) · export · `PortfolioEvent`
+- [L1768](src/types/index.ts#L1768) · export · `PortfolioWindowKey`
+- [L1771](src/types/index.ts#L1771) · export · `PORTFOLIO_WINDOWS`
+- [L1779](src/types/index.ts#L1779) · export · `PortfolioWindowStat`
+- [L1791](src/types/index.ts#L1791) · export · `PortfolioMetric`
+- [L1799](src/types/index.ts#L1799) · export · `PortfolioTradeStats`
+- [L1816](src/types/index.ts#L1816) · export · `PortfolioStats`
+- [L1827](src/types/index.ts#L1827) · export · `PORTFOLIO_MIN_DAYS_CAGR`
+- [L1828](src/types/index.ts#L1828) · export · `PORTFOLIO_MIN_DAYS_SHARPE`
+- [L1830](src/types/index.ts#L1830) · export · `PORTFOLIO_SMALL_SAMPLE_N`
+- [L1832](src/types/index.ts#L1832) · export · `PortfolioMeta`
+- [L1871](src/types/index.ts#L1871) · export · `PortfolioExperiment`
+- [L1879](src/types/index.ts#L1879) · export · `PortfolioState`
+- [L1895](src/types/index.ts#L1895) · export · `InsiderTrackerAPI`
+- [L2000](src/types/index.ts#L2000) · export · `BIG_PLAYERS`
+- [L2033](src/types/index.ts#L2033) · export · `isBigPlayer(ticker: string): boolean`
+- [L2043](src/types/index.ts#L2043) · export · `isBigPlayerByCap(ticker: string, marketCap?: number): boolean`
 
 #### [src/vite-env.d.ts](src/vite-env.d.ts)
 
