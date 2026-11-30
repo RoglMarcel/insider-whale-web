@@ -2355,10 +2355,6 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 
 Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
 
-#### [scripts/congress-lib.ts](scripts/congress-lib.ts)
-
-Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
-
 #### [scripts/debug-insider-table.ts](scripts/debug-insider-table.ts)
 
 - [L4](scripts/debug-insider-table.ts#L4) · intern · `main()`
@@ -2592,10 +2588,6 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 - [L4](scripts/test-parallel.ts#L4) · intern · `testOne(context: any, name: string, url: string, role: string)`
 - [L17](scripts/test-parallel.ts#L17) · intern · `main()`
 
-#### [scripts/test-politician.ts](scripts/test-politician.ts)
-
-- [L14](scripts/test-politician.ts#L14) · intern · `main()`
-
 #### [scripts/test-regex.ts](scripts/test-regex.ts)
 
 - [L1](scripts/test-regex.ts#L1) · intern · `text`
@@ -2638,11 +2630,6 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 
 - [L4](scripts/update-report.ts#L4) · export · `UpdateStatus`
 - [L6](scripts/update-report.ts#L6) · export · `recordUpdate(status: UpdateStatus, reason: string, affected = 0, tickers: string[] = [], priceAsOf?: string, quarantinedTickers: string[] = []): void`
-
-#### [scripts/verify-congress.ts](scripts/verify-congress.ts)
-
-- [L11](scripts/verify-congress.ts#L11) · intern · `tryLayer(name: string, fn: () => Promise<{ length: number }>)`
-- [L22](scripts/verify-congress.ts#L22) · intern · `main()`
 
 #### [scripts/verify-db.ts](scripts/verify-db.ts)
 
@@ -2735,6 +2722,15 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 
 Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
 
+#### [tests/congress.test.ts](tests/congress.test.ts)
+
+- [L9](tests/congress.test.ts#L9) · intern · `FIXTURES`
+- [L10](tests/congress.test.ts#L10) · intern · `zip`
+- [L11](tests/congress.test.ts#L11) · intern · `pdf`
+- [L12](tests/congress.test.ts#L12) · intern · `senatePtr`
+- [L13](tests/congress.test.ts#L13) · intern · `senateSearch`
+- [L14](tests/congress.test.ts#L14) · intern · `SCRAPED_AT`
+
 #### [tests/desktop-snapshot.test.ts](tests/desktop-snapshot.test.ts)
 
 - [L9](tests/desktop-snapshot.test.ts#L9) · intern · `sha`
@@ -2806,6 +2802,10 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 
 Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
 
+#### [tests/persistence/politician-trades.integration.cjs](tests/persistence/politician-trades.integration.cjs)
+
+Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
+
 #### [tests/persistence/portfolio-experiment.integration.cjs](tests/persistence/portfolio-experiment.integration.cjs)
 
 Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
@@ -2854,10 +2854,6 @@ Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthäl
 - [L5](tests/price-fetch.test.ts#L5) · intern · `fail`
 
 #### [tests/price-symbols.test.ts](tests/price-symbols.test.ts)
-
-Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
-
-#### [tests/quiver-literal.test.ts](tests/quiver-literal.test.ts)
 
 Ausführbare Tests, Ablaufskript oder Konfiguration; die verlinkte Datei enthält die vollständigen Schritte.
 
@@ -3145,9 +3141,20 @@ CREATE TABLE IF NOT EXISTS politician_trades (
   disclosure_date TEXT NOT NULL,
   days_to_disclose INTEGER NOT NULL,
   scraped_at TEXT NOT NULL,
+  source TEXT,              -- 'house' | 'senate' (primary-source PTRs); NULL = legacy aggregator row
   UNIQUE(politician, ticker, trade_date, transaction_type)
 );
 CREATE INDEX IF NOT EXISTS idx_politician_trades_ticker ON politician_trades(ticker, trade_date);
+
+-- Congressional PTR read ledger: reports already read (with or without
+-- trades), so each scrape reads only new ones. Recorded only after the run's
+-- trades were persisted. report_id is 'house:<DocID>' or 'senate:<report id>'.
+CREATE TABLE IF NOT EXISTS congress_reports_read (
+  report_id TEXT PRIMARY KEY,
+  chamber TEXT NOT NULL,
+  filed_date TEXT NOT NULL,  -- YYYY-MM-DD
+  read_at TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS filing_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -4058,15 +4065,16 @@ export function upsertPoliticianTrades(trades: PoliticianTrade[]): number {
   const stmt = getDb().prepare(
     `INSERT INTO politician_trades
        (politician, chamber, party, ticker, transaction_type, amount_midpoint,
-        trade_date, disclosure_date, days_to_disclose, scraped_at)
+        trade_date, disclosure_date, days_to_disclose, scraped_at, source)
      VALUES
        (@politician, @chamber, @party, @ticker, @transaction_type, @amount_midpoint,
-        @trade_date, @disclosure_date, @days_to_disclose, @scraped_at)
+        @trade_date, @disclosure_date, @days_to_disclose, @scraped_at, @source)
      ON CONFLICT(politician, ticker, trade_date, transaction_type) DO UPDATE SET
        party = COALESCE(excluded.party, party),
        amount_midpoint = excluded.amount_midpoint,
        disclosure_date = excluded.disclosure_date,
-       days_to_disclose = excluded.days_to_disclose`,
+       days_to_disclose = excluded.days_to_disclose,
+       source = excluded.source`,
   );
   // ON CONFLICT DO UPDATE reports a "change" for idempotent updates too, so
   // count genuine inserts by watching the AUTOINCREMENT rowid advance past the
@@ -4089,6 +4097,7 @@ export function upsertPoliticianTrades(trades: PoliticianTrade[]): number {
         disclosure_date: t.disclosureDate,
         days_to_disclose: t.daysToDisclose,
         scraped_at: t.scrapedAt,
+        source: t.source,
       });
       const rowid = Number(info.lastInsertRowid);
       if (info.changes > 0 && rowid > runningMax) {
@@ -4113,6 +4122,7 @@ interface PoliticianTradeRow {
   disclosure_date: string;
   days_to_disclose: number | null;
   scraped_at: string;
+  source: 'house' | 'senate';
 }
 
 function rowToPoliticianTrade(r: PoliticianTradeRow): PoliticianTrade {
@@ -4128,6 +4138,7 @@ function rowToPoliticianTrade(r: PoliticianTradeRow): PoliticianTrade {
     disclosureDate: r.disclosure_date,
     daysToDisclose: r.days_to_disclose,
     scrapedAt: r.scraped_at,
+    source: r.source,
   };
 }
 
