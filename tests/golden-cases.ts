@@ -126,8 +126,8 @@ export const CASES: { name: string; agg: TickerAggregate }[] = [
       trades: [{ ticker: 'MEGAS', insiderName: 'Jack J', role: 'Chief Executive Officer', transactionType: 'P - Purchase', tradeDate: daysBefore(1), shares: 20_000, price: 40, value: 800_000, source: 'openinsider' }],
       options: [{ ticker: 'MEGAS', type: 'call', sentiment: 'bullish', notional: 2_000_000, premiumTotal: 2_000_000, isSweep: true, dte: 20, otmPercent: 12, volOiRatio: 5, source: 'barchart', scrapedAt: FROZEN }],
       politicianTrades: [
-        { politician: 'Rep One', chamber: 'House', party: 'Democrat', committee: 'Financial Services', ticker: 'MEGAS', transactionType: 'buy', amountMidpoint: 750_000, tradeDate: daysBefore(5), disclosureDate: daysBefore(2), daysToDisclose: 3, scrapedAt: FROZEN },
-        { politician: 'Rep Two', chamber: 'House', party: 'Republican', committee: 'Armed Services', ticker: 'MEGAS', transactionType: 'buy', amountMidpoint: 375_000, tradeDate: daysBefore(6), disclosureDate: daysBefore(2), daysToDisclose: 4, scrapedAt: FROZEN },
+        { politician: 'Rep One', chamber: 'House', party: 'Democrat', ticker: 'MEGAS', transactionType: 'buy', amountMidpoint: 750_000, tradeDate: daysBefore(5), disclosureDate: daysBefore(2), daysToDisclose: 3, scrapedAt: FROZEN },
+        { politician: 'Rep Two', chamber: 'House', party: 'Republican', ticker: 'MEGAS', transactionType: 'buy', amountMidpoint: 375_000, tradeDate: daysBefore(6), disclosureDate: daysBefore(2), daysToDisclose: 4, scrapedAt: FROZEN },
       ],
       daysToEarnings: 10, sourceUrls: [],
     },

@@ -42,13 +42,12 @@ function KV({ label, value, color }: { label: string; value: string; color?: str
   );
 }
 
-/** One politician row: name (party·chamber·committee) — buy/sell · amount · age [disclosure]. */
+/** One politician row: name (party·chamber) — buy/sell · amount · age [disclosure]. */
 function PoliticianRow({ t }: { t: PoliticianTrade }) {
   const { t: tr, language } = useI18n();
   const party = partyMeta(t.party);
   const isBuy = t.transactionType === 'buy';
   const chamber = language === 'de' ? t.chamber?.replace(/\bHouse\b/g, 'Repräsentantenhaus').replace(/\bSenate\b/g, 'Senat') : t.chamber;
-  const ctx = [chamber, t.committee].filter(Boolean).join(' · ');
   const age = daysBetween(t.tradeDate);
   const lateDisclose = t.daysToDisclose != null && t.daysToDisclose > 30;
   return (
@@ -56,7 +55,7 @@ function PoliticianRow({ t }: { t: PoliticianTrade }) {
       <div className="min-w-0">
         <span className="font-semibold">{t.politician || '—'}</span>{' '}
         <span className="text-xs text-secondary">
-          (<span className={party.colorClass} style={{ color: party.color }}>{party.initial}</span> · {ctx || '—'})
+          (<span className={party.colorClass} style={{ color: party.color }}>{party.initial}</span> · {chamber || '—'})
         </span>
       </div>
       <div className="flex shrink-0 items-baseline gap-2 tabular-nums">

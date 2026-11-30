@@ -594,17 +594,6 @@ function politicianAmountPoints(midpoint: number): number {
   return 1;
 }
 
-/** Committee-relevance multiplier — some committees confer more information edge. */
-function committeeMultiplier(committee: string | undefined): number {
-  const c = (committee ?? '').toLowerCase();
-  if (!c) return 1.0;
-  if (c.includes('financ') || c.includes('banking')) return 1.5;
-  if (c.includes('armed') || c.includes('defense')) return 1.4;
-  if (c.includes('technology') || c.includes('commerce') || c.includes('science')) return 1.3;
-  if (c.includes('energy') || c.includes('environment')) return 1.2;
-  return 1.0;
-}
-
 function fmtUSDShort(v: number): string {
   return v >= 1_000_000 ? `$${(v / 1_000_000).toFixed(1)}M` : `$${Math.round(v / 1_000)}k`;
 }
@@ -653,9 +642,8 @@ export function getPoliticianScore(
   const buys: { name: string; amt: number }[] = [];
   for (const t of trades) {
     const base = politicianAmountPoints(t.amountMidpoint);
-    const committee = committeeMultiplier(t.committee);
     const fresh = getFreshnessMultiplier(daysBetween(t.tradeDate, asOf));
-    let s = base * committee * fresh;
+    let s = base * fresh;
     if (t.transactionType === 'sell') {
       s = s * -0.5; // contra-signal — not amplified by the buy cluster
       sellCount++;

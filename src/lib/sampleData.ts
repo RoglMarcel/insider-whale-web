@@ -177,13 +177,11 @@ function pol(
   amt: number,
   ageDays: number,
   daysToDisclose: number,
-  committee?: string,
 ): PoliticianTrade {
   return {
     politician,
     chamber,
     party,
-    committee,
     ticker: 'SAMPLE',
     transactionType: type,
     amountMidpoint: amt,
@@ -198,9 +196,9 @@ export const sampleSignals: Signal[] = [
   buildSignal({ ticker: 'NVDA', company: 'NVIDIA Corp.', score: 100, volume: 8_400_000, insiders: 4, role: 'Chief Executive Officer', name: 'Jensen Huang', rank: 10, cluster: 3, ageDays: 0, combo: true, daysToEarnings: 4, optionsScore: 18, confidence: 96, sells: 0, floatShares: 24_500_000_000, avgDollarVolume: 41_000_000_000, pctFrom52wHigh: -8,
     politicianScore: 62, politicianComboTier: 'MEGA_SIGNAL',
     politicians: [
-      pol('Nancy Pelosi', 'House', 'Democrat', 'buy', 175_000, 3, 12, 'Finance'),
-      pol('Tommy Tuberville', 'Senate', 'Republican', 'buy', 750_000, 5, 28, 'Armed Services'),
-      pol('Ro Khanna', 'House', 'Democrat', 'buy', 32_500, 6, 9, 'Science'),
+      pol('Nancy Pelosi', 'House', 'Democrat', 'buy', 175_000, 3, 12),
+      pol('Tommy Tuberville', 'Senate', 'Republican', 'buy', 750_000, 5, 28),
+      pol('Ro Khanna', 'House', 'Democrat', 'buy', 32_500, 6, 9),
     ] }),
   buildSignal({ ticker: 'AAPL', company: 'Apple Inc.', score: 84, volume: 3_100_000, insiders: 3, role: 'Chief Financial Officer', name: 'Luca Maestri', rank: 8, cluster: 2, ageDays: 2, daysToEarnings: 12, optionsScore: 9, confidence: 78, sells: 640_000, floatShares: 14_660_000_000, avgDollarVolume: 12_000_000_000, pctFrom52wHigh: -14,
     politicianScore: 30, politicianComboTier: 'POLITICIAN_INSIDER',

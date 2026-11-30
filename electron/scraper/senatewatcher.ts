@@ -117,7 +117,6 @@ function mapWatcherRows(
       politician,
       chamber,
       party: normalizeParty(r.party),
-      committee: undefined,
       ticker,
       transactionType: txType,
       amountMidpoint,

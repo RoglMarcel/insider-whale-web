@@ -7,13 +7,13 @@ const RANGE_ROW = {
   chamber: 'house', txType: 'sell', txDate: '2026-11-19', pubDate: '2026-11-23T14:01:09Z', filingDate: '2026-11-20',
   price: 45.74, size: 1641, sizeRangeLow: 1094, sizeRangeHigh: 2187, value: 75000, reportingGap: 1,
   asset: { assetTicker: 'VZ:US' }, issuer: { issuerTicker: 'VZ:US' },
-  politician: { firstName: 'Jennifer ', lastName: 'McClellan ', chamber: 'house', party: 'democrat' }, committees: ['hsif'],
+  politician: { firstName: 'Jennifer ', lastName: 'McClellan ', chamber: 'house', party: 'democrat' },
 };
 const EXACT_AMOUNT_ROW = {
   chamber: 'house', txType: 'sell', txDate: '2026-10-21', pubDate: '2026-10-28T13:05:05Z', filingDate: '2026-10-27',
   price: 17.48, size: 20, sizeRangeLow: null, sizeRangeHigh: null, value: 345, reportingGap: 6,
   asset: { assetTicker: 'REZI:US' }, issuer: { issuerTicker: 'REZI:US' },
-  politician: { firstName: 'Peter', lastName: 'Sessions', chamber: 'house', party: 'republican' }, committees: ['hsba', 'hsgo'],
+  politician: { firstName: 'Peter', lastName: 'Sessions', chamber: 'house', party: 'republican' },
 };
 const SCRAPED_AT = '2026-11-29T12:00:00Z';
 

@@ -140,26 +140,25 @@ console.log('\n— Congressional (politician) scoring —');
 {
   const today2 = new Date();
   const ymd2 = `${today2.getFullYear()}-${String(today2.getMonth() + 1).padStart(2, '0')}-${String(today2.getDate()).padStart(2, '0')}`;
-  const pol = (name: string, type: 'buy' | 'sell', amt: number, committee?: string, dtd = 10): import('../src/types').PoliticianTrade => ({
-    politician: name, chamber: 'House', party: 'Democrat', committee, ticker: 'TEST',
+  const pol = (name: string, type: 'buy' | 'sell', amt: number, dtd = 10): import('../src/types').PoliticianTrade => ({
+    politician: name, chamber: 'House', party: 'Democrat', ticker: 'TEST',
     transactionType: type, amountMidpoint: amt, tradeDate: ymd2, disclosureDate: ymd2, daysToDisclose: dtd, scrapedAt: new Date().toISOString(),
   });
   // Live mode: lone politician print is badge-only (score 0).
   check('lone buy live → 0 (badge only)', getPoliticianScore([pol('A B', 'buy', 750_000)]).score, 0);
   // Legacy mode preserves original additive points.
   approx('legacy single $750k buy → ~20', getPoliticianScore([pol('A B', 'buy', 750_000)], { mode: 'legacy' }).score, 20, 0.5);
-  approx('legacy finance committee ×1.5 → ~30', getPoliticianScore([pol('A B', 'buy', 750_000, 'Financial Services')], { mode: 'legacy' }).score, 30, 0.5);
   // 3 distinct buyers → cluster ×2.5 — live scores this (cluster ≥ 2)
   approx('3-politician cluster ×2.5 → ~150', getPoliticianScore([pol('A B', 'buy', 750_000), pol('C D', 'buy', 750_000), pol('E F', 'buy', 750_000)]).score, 150, 1);
   check('lone sell floors at 0', getPoliticianScore([pol('A B', 'sell', 750_000)]).score, 0);
   // Late disclosure: legacy ×0.8 → 16; live with insider alignment ×0.5 → 10
-  approx('late disclosure legacy ×0.8 → ~16', getPoliticianScore([pol('A B', 'buy', 750_000, undefined, 45)], { mode: 'legacy' }).score, 16, 0.5);
+  approx('late disclosure legacy ×0.8 → ~16', getPoliticianScore([pol('A B', 'buy', 750_000, 45)], { mode: 'legacy' }).score, 16, 0.5);
   const buyTradeAlign: import('../src/types').RawInsiderTrade = {
     ticker: 'TEST', insiderName: 'Ins', role: 'CEO', transactionType: 'P - Purchase', tradeDate: ymd2, shares: 1, value: 500_000, source: 'openinsider',
   };
   approx(
     'late disclosure live ×0.5 with insider align → ~10',
-    getPoliticianScore([pol('A B', 'buy', 750_000, undefined, 45)], { mode: 'live', insiderTrades: [buyTradeAlign] }).score,
+    getPoliticianScore([pol('A B', 'buy', 750_000, 45)], { mode: 'live', insiderTrades: [buyTradeAlign] }).score,
     10,
     0.5,
   );
@@ -176,7 +175,7 @@ console.log('\n— Congressional (politician) scoring —');
 
   // scoreTicker integration: MEGA replaces the +30 combo with +45, politician score folds in.
   const megaAgg: import('../src/types').TickerAggregate = {
-    ticker: 'TEST', trades: [buyTrade], options: [bullOpt], politicianTrades: [pol('A B', 'buy', 750_000, 'Financial Services')], sourceUrls: [],
+    ticker: 'TEST', trades: [buyTrade], options: [bullOpt], politicianTrades: [pol('A B', 'buy', 750_000)], sourceUrls: [],
   };
   const megaScored = scoreTicker(megaAgg);
   check('MEGA tier on composite', megaScored.politicianComboTier, 'MEGA_SIGNAL');

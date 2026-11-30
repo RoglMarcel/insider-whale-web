@@ -35,7 +35,6 @@ export interface PoliticianTrade {
   politician: string;
   chamber: 'House' | 'Senate';
   party: 'Democrat' | 'Republican' | 'Independent' | string;
-  committee?: string;
   ticker: string;
   transactionType: 'buy' | 'sell';
   /** USD midpoint of the disclosed amount range. */

@@ -120,14 +120,12 @@ interface BffPolitician {
   lastName?: string;
   chamber?: string;
   party?: string;
-  committees?: string[];
 }
 interface BffTrade {
   politician?: BffPolitician;
   politicianName?: string;
   chamber?: string;
   party?: string;
-  committees?: string[];
   issuerTicker?: string;
   ticker?: string;
   asset?: { assetTicker?: string; issuerTicker?: string };
@@ -175,9 +173,6 @@ export function mapBffTrade(t: BffTrade, scrapedAt: string): PoliticianTrade | n
   const amountMidpoint = typeof t.value === 'number' ? amountToMidpoint(undefined, undefined, String(t.value)) : 0;
   if (!(amountMidpoint > 0)) return null;
 
-  const committees = pol.committees ?? t.committees ?? [];
-  const committee = Array.isArray(committees) && committees.length ? String(committees[0]) : undefined;
-
   const daysToDisclose =
     typeof t.reportingGap === 'number' && t.reportingGap >= 0
       ? t.reportingGap
@@ -187,7 +182,6 @@ export function mapBffTrade(t: BffTrade, scrapedAt: string): PoliticianTrade | n
     politician: name,
     chamber,
     party: normalizeParty(pol.party ?? t.party),
-    committee,
     ticker,
     transactionType: txType,
     amountMidpoint,

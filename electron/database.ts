@@ -273,7 +273,6 @@ CREATE TABLE IF NOT EXISTS politician_trades (
   politician TEXT NOT NULL,
   chamber TEXT CHECK(chamber IN ('House','Senate')) NOT NULL,
   party TEXT,
-  committee TEXT,
   ticker TEXT NOT NULL,
   transaction_type TEXT CHECK(transaction_type IN ('buy','sell')) NOT NULL,
   amount_midpoint REAL NOT NULL,
@@ -1266,14 +1265,13 @@ export function upsertPoliticianTrades(trades: PoliticianTrade[]): number {
   if (!trades.length) return 0;
   const stmt = getDb().prepare(
     `INSERT INTO politician_trades
-       (politician, chamber, party, committee, ticker, transaction_type, amount_midpoint,
+       (politician, chamber, party, ticker, transaction_type, amount_midpoint,
         trade_date, disclosure_date, days_to_disclose, scraped_at)
      VALUES
-       (@politician, @chamber, @party, @committee, @ticker, @transaction_type, @amount_midpoint,
+       (@politician, @chamber, @party, @ticker, @transaction_type, @amount_midpoint,
         @trade_date, @disclosure_date, @days_to_disclose, @scraped_at)
      ON CONFLICT(politician, ticker, trade_date, transaction_type) DO UPDATE SET
        party = COALESCE(excluded.party, party),
-       committee = COALESCE(excluded.committee, committee),
        amount_midpoint = excluded.amount_midpoint,
        disclosure_date = excluded.disclosure_date,
        days_to_disclose = excluded.days_to_disclose`,
@@ -1292,7 +1290,6 @@ export function upsertPoliticianTrades(trades: PoliticianTrade[]): number {
         politician: t.politician,
         chamber: t.chamber,
         party: t.party ?? null,
-        committee: t.committee ?? null,
         ticker: t.ticker.toUpperCase(),
         transaction_type: t.transactionType,
         amount_midpoint: t.amountMidpoint,
@@ -1317,7 +1314,6 @@ interface PoliticianTradeRow {
   politician: string;
   chamber: string;
   party: string | null;
-  committee: string | null;
   ticker: string;
   transaction_type: string;
   amount_midpoint: number;
@@ -1333,7 +1329,6 @@ function rowToPoliticianTrade(r: PoliticianTradeRow): PoliticianTrade {
     politician: r.politician,
     chamber: r.chamber === 'Senate' ? 'Senate' : 'House',
     party: r.party ?? '',
-    committee: r.committee ?? undefined,
     ticker: r.ticker,
     transactionType: r.transaction_type === 'sell' ? 'sell' : 'buy',
     amountMidpoint: r.amount_midpoint,
