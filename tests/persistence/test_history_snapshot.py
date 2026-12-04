@@ -40,24 +40,26 @@ class PersistenceTests(unittest.TestCase):
         self.download = patch.object(history, 'download_asset', side_effect=lambda repo, asset, target: shutil.copyfile(self.remote / asset['name'], target)).start()
         patch.dict(os.environ, {'GITHUB_SHA': 'abc'}).start()
 
+    def listing(self):
+        return [{'id': i, 'name': p.name, 'state': 'uploaded', 'created_at': f'{i:09d}'}
+                for i, p in enumerate(sorted(self.remote.iterdir()), 1)]
+
     def gh(self, *args):
+        if args[0] == 'api' and '--input' in args:
+            if self.upload_failure:
+                raise subprocess.CalledProcessError(1, args, stderr='upload failed')
+            source = Path(args[args.index('--input') + 1])
+            self.assertEqual(args[-1], f'https://uploads.github.com/repos/owner/repo/releases/1/assets?name={source.name}')
+            shutil.copyfile(source, self.remote / source.name)
+            return json.dumps(next(a for a in self.listing() if a['name'] == source.name))
         if args[0] == 'api':
             if '/releases/tags/' in args[-1]:
                 if not self.exists:
                     raise subprocess.CalledProcessError(1, args, stderr='gh: Not Found (HTTP 404)')
-                return json.dumps({'id': 1})
-            return json.dumps([[{'id': i, 'name': p.name, 'state': 'uploaded', 'created_at': f'{i:09d}'}
-                                for i, p in enumerate(sorted(self.remote.iterdir()), 1)]])
+                return json.dumps({'id': 1, 'upload_url': 'https://uploads.github.com/repos/owner/repo/releases/1/assets{?name,label}'})
+            return json.dumps([self.listing()])
         if args[:2] == ('release', 'create'):
             self.exists = True
-        elif args[:2] == ('release', 'upload'):
-            if self.upload_failure:
-                raise subprocess.CalledProcessError(1, args, stderr='upload failed')
-            shutil.copyfile(args[3], self.remote / Path(args[3]).name)
-        elif args[:2] == ('release', 'download'):
-            name = args[args.index('--pattern') + 1]
-            dest = Path(args[args.index('--dir') + 1])
-            shutil.copyfile(self.remote / name, dest / name)
         else:
             raise AssertionError(args)
         return ''
@@ -67,6 +69,7 @@ class PersistenceTests(unittest.TestCase):
 
     def test_restore_downloads_selected_id_without_second_release_lookup(self):
         self.save()
+        self.download.reset_mock()
         original = self.gh
         def stale_release(*args):
             if args[:2] == ('release', 'download'):
@@ -76,6 +79,23 @@ class PersistenceTests(unittest.TestCase):
             history.restore('owner/repo', self.db)
         self.download.assert_called_once()
         self.assertEqual(self.download.call_args.args[1]['id'], 1)
+
+    def test_save_reads_back_uploaded_id_while_release_listing_is_stale(self):
+        # Run 47204037549: the asset was uploaded, then a release lookup made
+        # before the upload was served again and the read-back failed.
+        self.save()
+        stale = json.dumps([self.listing()])
+        original = self.gh
+        def stale_listing(*args):
+            if args[0] == 'api' and '--input' not in args and '/releases/tags/' not in args[-1]:
+                return stale
+            return original(*args)
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("INSERT INTO signals VALUES(2, 'NEW', '2026-09-22')")
+        with patch.object(history, 'gh', side_effect=stale_listing):
+            self.save('101')
+        new = next(a for a in self.listing() if a['name'].startswith('history-101-'))
+        self.assertEqual(self.download.call_args.args[1]['id'], new['id'])
 
     def test_large_database_roundtrip(self):
         # Larger than GitHub's raw Git blob limit, including an incompressible row.

@@ -26,6 +26,7 @@ on:
 
 # contents:write lets the run upload durable history release assets.
 permissions:
+  actions: read        # list this run's artifacts before deploying Pages
   contents: write
   pages: write
   id-token: write
@@ -281,6 +282,21 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist-web
+
+      # deploy-pages lists this run's artifacts exactly once, with no retry.
+      # That listing has trailed a finalized upload by <1s and failed deploys
+      # (e.g. runs 45301788471, 47174920308). Require it to be listed first.
+      - name: Wait until the Pages artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            count=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq .total_count)
+            if [ "$count" = 1 ]; then echo "listed after $attempt check(s)"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::github-pages artifact still not listed after 60s"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deploy
