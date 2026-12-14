@@ -78,9 +78,10 @@ jobs:
     needs: gate
     if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    # Kept on the environment so any environment-scoped secrets stay available.
+    environment: github-pages
+    outputs:
+      failed_stages: ${{ steps.health.outputs.failed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -283,32 +284,34 @@ jobs:
         with:
           path: dist-web
 
-      # deploy-pages lists this run's artifacts exactly once, with no retry.
-      # That listing has trailed a finalized upload by <1s and failed deploys
-      # (e.g. runs 45301788471, 47174920308). Require it to be listed first.
-      - name: Wait until the Pages artifact is listed
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Read failed data stages
+        id: health
         run: |
-          for attempt in $(seq 1 30); do
-            count=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq .total_count)
-            if [ "$count" = 1 ]; then echo "listed after $attempt check(s)"; exit 0; fi
-            sleep 2
-          done
-          echo "::error::github-pages artifact still not listed after 60s"
-          exit 1
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          d = json.load(open('public/data/update-health.json'))
+          print('failed=' + ', '.join(k for k, v in d['stages'].items() if v['status'] == 'failed'))
+          PY
 
+  # deploy-pages lists the run's artifacts once, through the artifact results
+  # service. In the same job as the upload, that listing returned 0 artifacts
+  # while the REST API already listed it (run 48900242587: wait step "listed
+  # after 1 check(s)", deploy "Found 0 artifact(s)"). Known upstream race:
+  # actions/deploy-pages#451, #458; a separate deploy job is the reported fix.
+  deploy:
+    needs: scrape-and-deploy
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
 
       # Publish usable data first, then make a failed refresh visible in Actions.
       - name: Flag failed data stages
+        env:
+          FAILED: ${{ needs.scrape-and-deploy.outputs.failed_stages }}
         run: |
-          python3 - <<'PY'
-          import json
-          d = json.load(open('public/data/update-health.json'))
-          failed = [k for k, v in d['stages'].items() if v['status'] == 'failed']
-          if failed:
-              raise SystemExit('Partial deployment; failed stages: ' + ', '.join(failed))
-          PY
+          if [ -n "$FAILED" ]; then echo "::error::Partial deployment; failed stages: $FAILED"; exit 1; fi
