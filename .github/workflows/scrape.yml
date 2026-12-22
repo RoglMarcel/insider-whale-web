@@ -147,6 +147,15 @@ jobs:
           key: fundamentals-v1-${{ github.run_id }}
           restore-keys: fundamentals-v1-
 
+      # Before the scrape: it values alerts from this catalogue. Restored after it,
+      # the scrape read the copy committed on 4 October instead.
+      - name: Restore scheduled analysis cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/analysis-cache.json.gz
+          key: analysis-v3-external-v1-${{ github.run_id }}
+          restore-keys: analysis-v3-external-v1-
+
       # Only the scraping path needs a browser; the desktop fast path just reads
       # SQLite and writes JSON, so skip a ~1-minute download it will never use.
       - name: Install Chromium for Playwright
@@ -239,13 +248,6 @@ jobs:
           else
             echo "No new notable signals this run."
           fi
-
-      - name: Restore scheduled analysis cache
-        uses: actions/cache/restore@v4
-        with:
-          path: data/analysis-cache.json.gz
-          key: analysis-v3-external-v1-${{ github.run_id }}
-          restore-keys: analysis-v3-external-v1-
 
       - name: Refresh stock analysis catalogue
         timeout-minutes: 60

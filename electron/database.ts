@@ -10,7 +10,7 @@ import Database from 'better-sqlite3';
 import { tradeFingerprint, selectTradeRevisions } from './tradeRevisions';
 import { dedupTrades } from './tradeDedup';
 import { admissibleTrade } from '../src/lib/tradeEligibility';
-import { eventDate } from '../src/lib/utcDate';
+import { eventDate, withoutZone } from '../src/lib/utcDate';
 import { signalEntryDate } from '../src/lib/portfolio-rules';
 import type { EdgarFilingRead } from './scraper/edgar';
 import type { CongressReportRead } from './scraper/congress';
@@ -577,6 +577,29 @@ function removeCorruptOutcomeLabels(database: Database.Database): void {
   }
 }
 
+/**
+ * EDGAR rows stored before the parser dropped the filing's time zone carry dates
+ * like "2026-12-16-05:00". They failed date validation and still suppressed
+ * OpenInsider's copy of the same filing, so the purchase vanished from scoring
+ * (COSM, TRAD, CELZ, SCWO, VNRX). Those filings are marked as read and are never
+ * parsed again, so the stored rows are corrected here.
+ */
+function repairZonedTradeDates(database: Database.Database): void {
+  const rows = database.prepare(`SELECT rowid AS id, payload FROM insider_trades WHERE source = 'edgar' AND length(trade_date) > 10`)
+    .all() as { id: number; payload: string }[];
+  if (!rows.length) return;
+  const update = database.prepare(`UPDATE OR REPLACE insider_trades SET insider_key = ?, trade_date = ?, payload = ? WHERE rowid = ?`);
+  database.transaction(() => {
+    for (const row of rows) {
+      const stored = JSON.parse(row.payload) as RawInsiderTrade;
+      const tradeDate = withoutZone(stored.tradeDate);
+      const trade: RawInsiderTrade = { ...stored, tradeDate, dateStatus: eventDate(tradeDate).state };
+      update.run(`version:${tradeFingerprint(trade)}`, tradeDate, JSON.stringify(trade), row.id);
+    }
+  })();
+  console.log(`[db] corrected ${rows.length} EDGAR trade date(s) stored with a time zone`);
+}
+
 // ──────────────────────────────────────────────────────────────────────────
 // Lifecycle
 // ──────────────────────────────────────────────────────────────────────────
@@ -604,6 +627,7 @@ export function initDatabase(dbPath: string, opts?: { readonly?: boolean }): Dat
   db.exec(SCHEMA);
   runMigrations(db);
   removeCorruptOutcomeLabels(db);
+  repairZonedTradeDates(db);
   quarantineLegacyTickers();
   // Seed the trade window from signal history the first time `insider_trades`
   // exists, so the first run after this lands isn't scored against an empty
@@ -2068,7 +2092,13 @@ export interface TickerMeta {
   fetchedAt: string;
 }
 
-export function getTickerMeta(ticker: string, maxAgeMs: number): TickerMeta | null {
+/**
+ * The last known company context, however old. `fetchedAt` says when to refresh
+ * it, never whether to use it: a market cap picks the ladder in
+ * `getDollarVolumePoints`, so dropping a day-old one moved the score far more
+ * than a day of drift ever could (COPR 65.6 → 14.3 → 61.9 with no new filing).
+ */
+export function getTickerMeta(ticker: string): TickerMeta | null {
   const row = getDb()
     .prepare(`SELECT * FROM ticker_meta WHERE ticker = ?`)
     .get(ticker.toUpperCase()) as
@@ -2086,8 +2116,6 @@ export function getTickerMeta(ticker: string, maxAgeMs: number): TickerMeta | nu
       }
     | undefined;
   if (!row?.fetched_at) return null;
-  const at = Date.parse(row.fetched_at);
-  if (Number.isNaN(at) || Date.now() - at > maxAgeMs) return null;
   return {
     ticker: row.ticker,
     marketCap: row.market_cap ?? undefined,
@@ -2102,6 +2130,7 @@ export function getTickerMeta(ticker: string, maxAgeMs: number): TickerMeta | nu
   };
 }
 
+/** Record a fetch. A field the source did not deliver keeps its last known value. */
 export function upsertTickerMeta(meta: {
   ticker: string;
   marketCap?: number;
@@ -2118,14 +2147,15 @@ export function upsertTickerMeta(meta: {
       `INSERT INTO ticker_meta (ticker, market_cap, sector, earnings_date, earnings_timing, short_pct_float, float_shares, avg_dollar_volume, pct_from_52w_high, fetched_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(ticker) DO UPDATE SET
-         market_cap = excluded.market_cap,
-         sector = excluded.sector,
-         earnings_date = excluded.earnings_date,
-         earnings_timing = excluded.earnings_timing,
-         short_pct_float = excluded.short_pct_float,
-         float_shares = excluded.float_shares,
-         avg_dollar_volume = excluded.avg_dollar_volume,
-         pct_from_52w_high = excluded.pct_from_52w_high,
+         market_cap = COALESCE(excluded.market_cap, market_cap),
+         sector = COALESCE(excluded.sector, sector),
+         -- timing belongs to its date, so both change together
+         earnings_timing = CASE WHEN excluded.earnings_date IS NULL THEN earnings_timing ELSE excluded.earnings_timing END,
+         earnings_date = COALESCE(excluded.earnings_date, earnings_date),
+         short_pct_float = COALESCE(excluded.short_pct_float, short_pct_float),
+         float_shares = COALESCE(excluded.float_shares, float_shares),
+         avg_dollar_volume = COALESCE(excluded.avg_dollar_volume, avg_dollar_volume),
+         pct_from_52w_high = COALESCE(excluded.pct_from_52w_high, pct_from_52w_high),
          fetched_at = excluded.fetched_at`,
     )
     .run(

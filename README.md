@@ -204,9 +204,9 @@ finalScore = clamp(corroboration applies ? normalized × softMult : normalized, 
 | Faktor | Implementierte Bedeutung |
 |---|---|
 | Rolle | Höherer Rang für relevante Unternehmensverantwortliche; unbekannte Rolle wird ausdrücklich behandelt |
-| Kaufgröße | Durchschnittlicher qualifizierter Kaufwert pro Insider im relevanten Fenster; marktwertrelativ, wenn Marktkapitalisierung vorliegt, ansonsten absolute Klassen. Gelesen zusammen mit dem Cluster aus dem stärksten Teil-Cluster (`clusterSizeReading`) |
+| Kaufgröße | Durchschnittlicher qualifizierter Kaufwert pro Insider im relevanten Fenster; marktwertrelativ, wenn Marktkapitalisierung vorliegt, ansonsten absolute Klassen. Gelesen zusammen mit dem Cluster aus dem stärksten Teil-Cluster (`clusterSizeReading`). Die letzte bekannte Marktkapitalisierung gilt, bis eine neue vorliegt |
 | Transaktionstyp | Wertgewichtete Qualität der berücksichtigten Kaufarten |
-| Cluster | Verstärkung durch mehrere unterschiedliche kaufende Insider. Für jedes k werden die k größten Käufer als Cluster der Größe k auf ihrem eigenen Durchschnitt bewertet; das beste Produkt aus Größenpunkten und Cluster-Multiplikator gilt. Ein zusätzlicher Käufer oder ein größerer Kauf kann den Wert dadurch nie senken; gleich große Käufe ergeben dasselbe wie der einfache Durchschnitt |
+| Cluster | Verstärkung durch mehrere unterschiedliche kaufende Insider. Meldende mit gemeinsamer SEC-Nummer, etwa eine Person und ihr Fonds, zählen je Ticker als ein Käufer (`src/lib/buyers.ts`). Für jedes k werden die k größten Käufer als Cluster der Größe k auf ihrem eigenen Durchschnitt bewertet; das beste Produkt aus Größenpunkten und Cluster-Multiplikator gilt. Ein zusätzlicher Käufer oder ein größerer Kauf kann den Wert dadurch nie senken; gleich große Käufe ergeben dasselbe wie der einfache Durchschnitt |
 | Earnings | Zeitabhängiger Kontext für Insider beziehungsweise Optionen; nicht jeder Insider erhält denselben Timing-Bonus |
 | VIX | Begrenzte graduelle Kontextverstärkung; fehlender VIX bleibt neutral |
 | Aktualität | Getrennte Alterung von Insider- und Optionsbelegen; zukünftige/fehlende Daten nicht als frische Beobachtung behandeln |
@@ -243,7 +243,7 @@ Der Cashflow-Ansatz verwendet eine Wachstumsphase und einen Übergang zum Termin
 
 DCF-FCFF bewertet Unternehmens-Cashflows und benötigt insbesondere passenden FCFF, WACC, Aktienzahl, Barmittel und Schulden. DCF-FCFE bewertet Eigenkapital-Cashflows je Aktie und verwendet Eigenkapitalkosten. Standard-FCF, unverschuldeter FCF und FCF nach Finanzierung dürfen nicht ohne Definitionsabgleich ersetzt werden. Cash wird im FCFE-Proxy nicht nochmals addiert; aktuelle Nettokreditaufnahme wird nicht unbegrenzt fortgeschrieben.
 
-Relative Modelle benötigen unabhängig beschaffte historische oder Peer-Benchmarks. Der Katalog kann Medianwerte derselben Branche ergänzen, wenn mindestens fünf andere aktuelle, positive und hinreichend plausible Beobachtungen vorliegen. Ein Median aktueller Marktpreise ist ein relativer Vergleich, kein unabhängiger Beweis für den inneren Wert.
+Relative Modelle benötigen unabhängig beschaffte historische oder Peer-Benchmarks. Der Katalog kann Medianwerte derselben Branche ergänzen, wenn mindestens fünf andere aktuelle, positive und hinreichend plausible Beobachtungen vorliegen. Weicht Kurs × Aktienzahl um mehr als 20 % von der Marktkapitalisierung ab (ADR, Aktiengattung), werden Modelle zurückgehalten, die die Aktienzahl brauchen. Ein Median aktueller Marktpreise ist ein relativer Vergleich, kein unabhängiger Beweis für den inneren Wert.
 
 Der zentrale Wert gruppiert unterstützte Cashflow- und Gewinnmodelle, damit korrelierte Modelle nicht beliebig viele Stimmen erhalten. Dividendenmodelle dienen als Gegenprüfung, wenn derselbe Eigenkapital-Cashflow bereits die Ausschüttungen abbildet. Vorsichtig/Basis/optimistisch beschreiben Sensitivität; die äußersten Szenarien sind kein statistisches Konfidenzintervall und keine empfohlene Kaufspanne.
 
@@ -330,7 +330,8 @@ Bei geänderter Konfiguration oder veralteter Curve-Builder-Version wird die zus
 | `valuations.json` | Validierte periodisierte Fundamentaldatensätze |
 | `analysis-index.json` | Aktien-Suchvorschläge und Snapshot-Verfügbarkeit |
 | `analysis/<TICKER>.json` | Einzelanalyse |
-| `analysis-summary.json` | Kompakte Bewertungsanreicherung für Alerts |
+| `analysis-summary.json` | Bewertungen der Aktien mit Alert |
+| `peer-universe.json.gz` | Branchen und Kennzahlen für den Branchenvergleich |
 | `analysis-cache.json.gz` | Komprimierter Analysebestand für Veröffentlichung und Rückfall |
 
 `public/data/` und viele `tmp/`-/Build-Dateien sind erzeugte Artefakte. Ein fehlendes lokales JSON bedeutet nicht automatisch fehlende produktive Daten. Private Laufzeitdaten, Zugangssitzungen, Logdateien und Datenbankkopien nicht ungeprüft committen.

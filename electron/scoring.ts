@@ -30,6 +30,7 @@ import {
   type ScoringConfig,
 } from '../src/types';
 import { admissibleTrade } from '../src/lib/tradeEligibility';
+import { buyerKeys } from '../src/lib/buyers';
 import { eventDate, utcInstantMs, utcDateMs } from '../src/lib/utcDate';
 import { MAX_SANE_TRADE_VALUE, MAX_SANE_SHARE_PRICE, sanitizeTradeAmounts } from './scraper/util';
 
@@ -804,11 +805,14 @@ export function scoreTicker(agg: TickerAggregate, config: ScoringConfig = DEFAUL
   // `normalizeAggregateTrades()` below is what the orchestrator uses when it
   // WANTS the persisted rows repaired for display.
   const eligible: RawInsiderTrade[] = [];
-  for (const t of agg.trades) {
+  const eligibleBuyers: string[] = [];
+  const buyers = buyerKeys(agg.trades);
+  for (const [i, t] of agg.trades.entries()) {
     if (!isScoringEligible(t, asOf)) continue;
     const sane = sanitizeTradeAmounts(t.shares ?? 0, t.price, t.value ?? 0);
     if (!sane) continue;
     eligible.push({ ...t, shares: sane.shares, price: sane.price, value: sane.value });
+    eligibleBuyers.push(buyers[i]);
   }
 
   // Total raw dollar volume across eligible buys (already sanity-bounded).
@@ -862,8 +866,8 @@ export function scoreTicker(agg: TickerAggregate, config: ScoringConfig = DEFAUL
   let tradeDate: string | null = null;
   let filingDate: string | null = null;
   let lateFiling = false;
-  for (const t of eligible) {
-    const key = normalizeInsiderName(t.insiderName);
+  for (const [i, t] of eligible.entries()) {
+    const key = eligibleBuyers[i];
     const age = daysBetween(t.tradeDate, asOf);
     // A future-dated trade is a parsing error, never a real filing — it must not
     // count as the freshest signal (see getFreshnessMultiplier).
