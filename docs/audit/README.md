@@ -1,5 +1,7 @@
 # Audit-Dokumente (2026-08-22)
 
+**Neuer:** [Audit vom 22.12.2026](2026-12-22/REPORT.md) mit allen neu berechneten Scores.
+
 Vollständiges Audit des Scoring-Modells und der Pipeline. Die Arbeitskopie liegt
 unter `tmp/audit/` (gitignored); **dies hier ist die versionierte Fassung**, damit
 die Befunde nicht mit dem Scratch-Verzeichnis verschwinden.
